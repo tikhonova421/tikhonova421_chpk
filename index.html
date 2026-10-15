@@ -2,2429 +2,1683 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Код тайного шифра — квест по системам счисления</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Информатика</title>
 <style>
-:root{
-  --xp-blue-dark:#0b3fae; --xp-blue-mid:#1c5adb; --xp-blue-light:#5ea3ff;
-  --xp-body:#ece9d8; --xp-body-edge:#0831d9; --xp-ink:#0a0a0a; --xp-dim:#4a4a3f;
-  --xp-green:#3fb83f; --xp-green-dark:#1e7a1e;
-  --xp-accent2:#c25400;
-  /* уменьшено на ~10% */
-  --fs-base: clamp(13.5px, 0.95vw + 11px, 19px);
-  --fs-title: clamp(17px, 1.3vw + 13px, 25px);
-  --fs-h1: clamp(20px, 1.6vw + 14px, 30px);
-  --fs-small: clamp(11.5px, 0.55vw + 10px, 14.5px);
-  --pad-body: clamp(14px, 1.8vw, 32px);
-  --gap: clamp(7px, 0.9vw, 14px);
-  --taskbar-h: clamp(44px, 3vw + 33px, 64px);
-}
-*{box-sizing:border-box;}
-html{scroll-padding-top:env(safe-area-inset-top,0px); -webkit-text-size-adjust:100%;}
-html,body{min-height:100%;}
-body{
-  margin:0;
-  font-family:Tahoma,"MS Sans Serif",Verdana,sans-serif;
-  color:var(--xp-ink);
-  font-size:var(--fs-base);
-  line-height:1.55;
-  background:
-    radial-gradient(120% 90% at 50% -10%, #bfe0ff 0%, #5ea3ff 38%, #1c5adb 70%, #0b3fae 100%)
-    fixed;
-  background-color:#1c5adb;
-  -webkit-tap-highlight-color:transparent;
-  padding-bottom:calc(var(--taskbar-h) + 10px);
-  padding-top:env(safe-area-inset-top,0px);
-  overflow-x:hidden;
-}
-h1,h2,h3{font-family:Tahoma,Verdana,sans-serif;}
-::selection{background:#3169e6; color:#fff;}
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  html { scroll-behavior:smooth; }
+  body { background:#f5f7fb; color:#1e293b; min-height:100vh; }
 
-#app{
-  width:min(100% - 14px, 1300px);
-  margin:0 auto;
-  padding:clamp(9px, 1.3vw, 24px) clamp(5px, 0.9vw, 18px) 10px;
-  position:relative;
-}
+  .app-header {
+    position:sticky; top:0; z-index:1000;
+    background:#0f172a;
+    padding:0.7rem 1.5rem;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:0.8rem;
+    box-shadow:0 4px 24px rgba(0,0,0,0.15);
+  }
+  .app-logo {
+    color:#fff; font-weight:800; font-size:1.15rem;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .app-logo span { font-size:1.4rem; }
 
-header.bar{position:sticky; top:calc(6px + env(safe-area-inset-top,0px)); z-index:6; margin-bottom:var(--gap);}
-.statuswin{background:var(--xp-body); border:2px solid var(--xp-body-edge); border-radius:6px; box-shadow:2px 2px 8px rgba(0,0,0,.4); padding:clamp(7px,0.9vw,12px) clamp(9px,1.1vw,16px);}
-.topline{display:flex; align-items:center; gap:8px; font-size:var(--fs-small); color:var(--xp-dim); flex-wrap:wrap;}
-.topline .who{color:var(--xp-ink); font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60%;}
-.topline .score{margin-left:auto; color:var(--xp-accent2); font-weight:bold; font-size:calc(var(--fs-small) + 2px);}
-.progress{height:clamp(14px,1.4vw,22px); border:1px solid #7a96df; background:#fff; padding:2px; margin-top:7px; border-radius:2px;}
-.progress > i{
-  display:block; height:100%; width:0%; transition:width .5s ease; border-radius:1px;
-  background:repeating-linear-gradient(90deg,#49d449 0 9px,#2fae2f 9px 11px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
-}
+  .lecture-tabs { display:flex; gap:0.5rem; flex-wrap:wrap; }
+  .tab-btn {
+    background:rgba(255,255,255,0.08); color:#cbd5e1;
+    border:1px solid rgba(255,255,255,0.1);
+    padding:0.55rem 1.1rem; border-radius:30px;
+    font-size:0.88rem; font-weight:600; cursor:pointer;
+    transition:all 0.2s; white-space:nowrap;
+    display:flex; align-items:center; gap:0.4rem;
+  }
+  .tab-btn:hover { background:rgba(255,255,255,0.16); color:#fff; }
+  .tab-btn.active {
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    color:#fff; border-color:transparent;
+    box-shadow:0 4px 14px rgba(37,99,235,0.45);
+  }
 
-.win{
-  background:var(--xp-body);
-  border:2px solid var(--xp-body-edge);
-  border-radius:8px 8px 4px 4px;
-  margin:var(--gap) 0;
-  box-shadow:3px 3px 12px rgba(0,0,0,.45);
-  overflow:hidden;
-}
-.titlebar{
-  background:linear-gradient(180deg,#5ea3ff 0%,#2f74ea 10%,#1c5adb 45%,#0f47c2 92%,#0c3fb5 100%);
-  color:#fff;
-  padding:clamp(7px,0.8vw,12px) clamp(9px,0.9vw,16px);
-  font-weight:bold;
-  font-size:clamp(12px,0.85vw + 9px,17px);
-  display:flex; align-items:center; gap:6px;
-  text-shadow:1px 1px 1px rgba(0,0,0,.45);
-  border-bottom:1px solid #06318f;
-}
-.titlebar > span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.titlebar .wbtns{margin-left:auto; display:flex; gap:3px; flex-shrink:0;}
-.titlebar .wbtns span{
-  width:clamp(18px,1.5vw,25px); height:clamp(16px,1.4vw,23px);
-  background:linear-gradient(180deg,#fff,#d3d3d3); border:1px solid #5b5b5b;
-  border-radius:2px; display:flex; align-items:center; justify-content:center;
-  font-size:10px; color:#222; font-weight:bold;
-}
-.winbody{
-  padding:var(--pad-body);
-  background:linear-gradient(180deg,#f3f1e6,var(--xp-body) 40px);
-  max-height:calc(100dvh - var(--taskbar-h) - 120px);
-  overflow-y:auto;
-  overflow-x:hidden;
-  -webkit-overflow-scrolling:touch;
-}
-.screen{display:none;}
-.screen.active{display:block; animation:fade .3s ease;}
-@keyframes fade{from{opacity:0; transform:translateY(5px);} to{opacity:1; transform:none;}}
+  .burger {
+    display:none; background:transparent;
+    border:1px solid rgba(255,255,255,0.2); color:#fff;
+    width:42px; height:42px; border-radius:10px;
+    cursor:pointer; padding:0;
+    align-items:center; justify-content:center;
+    flex-direction:column; gap:5px;
+    transition:background 0.2s;
+  }
+  .burger:hover { background:rgba(255,255,255,0.1); }
+  .burger span { display:block; width:20px; height:2px; background:#fff; border-radius:2px; transition:all 0.25s; }
+  .burger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+  .burger.open span:nth-child(2) { opacity:0; }
+  .burger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
 
-button{font-family:inherit;}
-.btn{
-  cursor:pointer; border-radius:3px;
-  padding:clamp(9px,0.9vw,14px) clamp(14px,1.4vw,22px);
-  font-size:clamp(12.5px,0.9vw,16px);
-  min-height:clamp(40px,3vw,48px);
-  border:1px solid #6b6b58; color:#111;
-  background:linear-gradient(180deg,#fefefe 0%,#ece9d8 45%,#d9d3bd 50%,#eae6d5 100%);
-  box-shadow:inset 0 1px 0 #fff;
-  font-family:inherit;
-}
-.btn:active{background:linear-gradient(180deg,#d9d3bd,#ece9d8); box-shadow:inset 1px 1px 4px rgba(0,0,0,.35);}
-.btn.primary{border:1px solid var(--xp-blue-dark); box-shadow:inset 0 1px 0 #fff, 0 0 0 1px #9fc0ff; font-weight:bold;}
-.btn.secondary{background:linear-gradient(180deg,#fefefe,#ece9d8); color:var(--xp-blue-dark);}
-.btn.reset{background:linear-gradient(180deg,#fff2e6,#ffd9ad 45%,#f5b35c 50%,#ffe4bd); border-color:#a35c00; color:#5a3200; padding:clamp(7px,.7vw,11px) clamp(10px,1vw,17px); min-height:clamp(34px,2.7vw,42px);}
-.btn:disabled{opacity:.45; cursor:not-allowed;}
-.row-btns{display:flex; gap:9px; flex-wrap:wrap; margin-top:var(--gap); align-items:center;}
+  @media (max-width:760px) {
+    .burger { display:flex; }
+    .lecture-tabs {
+      position:absolute; top:100%; left:0; right:0;
+      background:#0f172a; flex-direction:column; gap:0;
+      padding:0.5rem; max-height:0; overflow:hidden;
+      transition:max-height 0.3s ease-out, padding 0.3s;
+      box-shadow:0 8px 24px rgba(0,0,0,0.3);
+    }
+    .lecture-tabs.open { max-height:400px; padding:0.5rem; }
+    .lecture-tabs .tab-btn { width:100%; justify-content:flex-start; border-radius:10px; border:none; }
+  }
 
-.avatars{display:flex; gap:9px; flex-wrap:wrap; margin:11px 0;}
-.avatars button{
-  font-size:clamp(22px,1.8vw,30px);
-  width:clamp(48px,3.6vw,64px); height:clamp(48px,3.6vw,64px);
-  border-radius:6px; cursor:pointer;
-  background:linear-gradient(180deg,#fff,#dfe8fb); border:1px solid #7a96df;
-  display:flex; align-items:center; justify-content:center; padding:0;
-}
-.avatars button.picked{border:3px solid var(--xp-blue-dark); background:linear-gradient(180deg,#cfe0ff,#9fc0ff);}
-input[type=text]{
-  width:100%; padding:clamp(9px,0.9vw,13px);
-  border-radius:2px; border:1px solid #7a7a7a; border-top-color:#4d4d4d;
-  background:#fff; color:#111; font-family:inherit;
-  font-size:clamp(12.5px,0.9vw,16px);
-  min-height:clamp(40px,3vw,48px);
-  box-shadow:inset 1px 1px 2px rgba(0,0,0,.25);
-}
+  .lecture { display:none; animation:fadeIn 0.35s ease-out; }
+  .lecture.active { display:block; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
 
-details.spoiler{border:1px solid #7a96df; border-radius:3px; margin:9px 0; background:#fffdf4;}
-details.spoiler summary{
-  padding:clamp(9px,0.9vw,13px) clamp(10px,1.1vw,16px);
-  cursor:pointer; font-weight:bold; color:var(--xp-blue-dark);
-  list-style:none; display:flex; align-items:center; gap:8px;
-  font-size:clamp(12.5px,0.85vw,16px);
-}
-details.spoiler summary::before{content:"▸"; transition:transform .2s; flex-shrink:0; font-size:1.1em; color:#7a96df;}
-details.spoiler[open] summary::before{transform:rotate(90deg);}
-details.spoiler summary::-webkit-details-marker{display:none;}
-details.spoiler .body{
-  padding:0 clamp(10px,1.1vw,16px) clamp(10px,1.1vw,16px);
-  color:#333; line-height:1.6;
-  font-size:clamp(12.5px,0.85vw,16px);
-  border-top:1px dashed #cdd7ef; padding-top:9px;
-}
-details.spoiler .body code{background:#eef3ff; padding:1px 5px; border-radius:2px; font-family:Consolas,monospace; color:#0b3fae; font-size:0.96em; word-break:break-word;}
-details.spoiler .body b{color:#0b3fae;}
-.conclusion{
-  background:#fff7d6; border:1px solid #d9b23a; color:#5a4400;
-  border-radius:3px; padding:clamp(9px,0.9vw,13px) clamp(10px,1.1vw,16px);
-  font-size:clamp(12.5px,0.85vw,16px); line-height:1.55; margin-top:11px;
-  box-shadow:inset 0 0 0 1px #fffbe8;
-}
-.conclusion b{color:#7a3f00;}
+  /* ============================================================
+     ЛЕКЦИЯ 1 — ФАЙЛОВАЯ СИСТЕМА
+  ============================================================ */
+  #lecture1 { background:#f0f4fa; padding-bottom:3rem; }
+  #lecture1 .hero {
+    text-align:center; padding:3.5rem 2rem 2.5rem;
+    background:linear-gradient(145deg,#ffffff,#eef2ff);
+    border-bottom:1px solid #d9e2ef;
+  }
+  #lecture1 .hero h1 {
+    font-size:clamp(1.9rem,5vw,3.2rem); font-weight:800;
+    margin-bottom:1rem;
+    background:linear-gradient(135deg,#1e3a8a,#4f46e5,#7c3aed);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  #lecture1 .hero p { font-size:1.15rem; max-width:750px; margin:0 auto 1.5rem; color:#334155; }
+  #lecture1 .container { max-width:1150px; margin:0 auto; padding:0 1.5rem; }
+  #lecture1 .card {
+    background:#fff; border-radius:28px; padding:2rem;
+    box-shadow:0 8px 30px rgba(0,0,0,0.04); margin-bottom:2rem;
+    border:1px solid #e9eef5;
+  }
+  #lecture1 h2 {
+    font-size:1.9rem; font-weight:700; margin-bottom:1.4rem;
+    display:flex; align-items:center; gap:0.7rem; color:#0f172a;
+  }
+  #lecture1 h3 { font-size:1.3rem; font-weight:600; margin:1.4rem 0 0.7rem; color:#1e293b; }
+  #lecture1 p, #lecture1 li { line-height:1.7; color:#334155; font-size:1.03rem; }
+  #lecture1 ul, #lecture1 ol { padding-left:1.5rem; margin:1rem 0; }
+  #lecture1 li { margin-bottom:0.5rem; }
+  #lecture1 .accent { color:#2563eb; font-weight:600; }
 
-.lvl-tag{color:var(--xp-dim); font-size:var(--fs-small); margin-bottom:3px; letter-spacing:.3px;}
-h2.lvl-title{margin:0 0 9px; font-size:var(--fs-title); color:var(--xp-blue-dark); line-height:1.25;}
-.task-text{
-  font-size:clamp(12.5px,0.88vw,16px);
-  color:#333; background:#eef3ff; border:1px dashed #9fb8ee;
-  padding:clamp(9px,0.9vw,13px) clamp(10px,1.1vw,16px);
-  border-radius:3px; margin-top:12px; line-height:1.55;
-}
+  #lecture1 .grid-2 {
+    display:grid; grid-template-columns:repeat(2, 1fr);
+    gap:1.4rem; margin:1.4rem 0;
+  }
+  @media (max-width:640px) { #lecture1 .grid-2 { grid-template-columns:1fr; } }
+  #lecture1 .feature-box {
+    background:#f8fafc; padding:1.4rem; border-radius:20px; border-left:6px solid #2563eb;
+  }
+  #lecture1 .feature-box h4 { font-size:1.15rem; margin-bottom:0.6rem; color:#0f172a; }
 
-.toggle-rack{display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin:14px 0;}
-.bit-col{display:flex; flex-direction:column; align-items:center; gap:5px; width:clamp(42px,3.2vw,58px);}
-.weight-slot{
-  width:100%; height:clamp(28px,2.3vw,40px);
-  border:1.5px dashed #8a8a72; border-radius:3px;
-  display:flex; align-items:center; justify-content:center;
-  font-size:clamp(11px,0.8vw,14.5px); color:var(--xp-dim);
-  background:#fff;
-}
-.weight-slot.filled{border-style:solid; border-color:var(--xp-blue-dark); color:#111; background:#eef3ff;}
-.toggle{
-  width:100%; height:clamp(50px,4.2vw,70px);
-  border-radius:6px; background:#d7d2bd; border:1px solid #8a8a72; position:relative; padding:3px;
-  box-shadow:inset 1px 1px 3px rgba(0,0,0,.25);
-  cursor:pointer;
-}
-.toggle .knob{
-  width:100%; height:40%; border-radius:3px;
-  background:linear-gradient(180deg,#fff,#c9c9c9); border:1px solid #777;
-  transition:transform .2s, background .2s;
-}
-.toggle.on{background:#cdeecd;}
-.toggle.on .knob{transform:translateY(calc((clamp(50px,4.2vw,70px) - 6px) * 0.6)); background:linear-gradient(180deg,#8be08b,#3fa93f); border-color:#1e7a1e; box-shadow:0 0 8px #3fa93f;}
-.weight-pool{display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin:12px 0; min-height:40px;}
-.chip{
-  padding:clamp(7px,0.7vw,11px) clamp(10px,1vw,16px);
-  border-radius:3px;
-  background:linear-gradient(180deg,#fff,#dfe8fb); border:1px solid #7a96df;
-  font-size:clamp(12.5px,0.88vw,16px);
-  cursor:grab; touch-action:none; user-select:none;
-  box-shadow:1px 1px 2px rgba(0,0,0,.2);
-  -webkit-user-select:none;
-}
-.chip.ghost-dragging{opacity:.35;}
-.sum-readout{text-align:center; font-size:clamp(12.5px,0.9vw,16px); color:var(--xp-dim); margin-top:6px;}
-.sum-readout b{color:var(--xp-accent2); font-size:1.2em;}
+  #lecture1 .fs-visual {
+    background:#0b1120; border-radius:24px; padding:1.5rem; margin:1.4rem 0;
+    color:#e2e8f0; font-family:'Consolas','Monaco',monospace;
+    box-shadow:0 20px 40px rgba(0,0,0,0.15); overflow-x:auto;
+  }
+  #lecture1 .fs-node {
+    display:flex; align-items:center; padding:0.45rem 0.8rem; border-radius:12px;
+    cursor:pointer; transition:background 0.15s; user-select:none; white-space:nowrap;
+  }
+  #lecture1 .fs-node:hover { background:rgba(59,130,246,0.2); }
+  #lecture1 .fs-node .folder-icon { margin-right:0.6rem; font-size:1.15rem; }
+  #lecture1 .fs-node .file-icon { margin-right:0.6rem; font-size:1.05rem; opacity:0.8; }
+  #lecture1 .fs-children {
+    margin-left:2rem; border-left:1px dashed #334155; padding-left:0.8rem; display:none;
+  }
+  #lecture1 .fs-children.open { display:block; animation:slideDown 0.2s ease-out; }
+  @keyframes slideDown { from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:translateY(0);} }
+  #lecture1 .toggle-arrow { margin-left:auto; font-size:0.75rem; transition:transform 0.2s; color:#94a3b8; }
+  #lecture1 .fs-node.open .toggle-arrow { transform:rotate(90deg); }
 
-.dz-row{
-  display:flex; gap:clamp(5px,0.7vw,11px);
-  justify-content:center; flex-wrap:wrap;
-  margin:12px 0;
-}
-.dz{
-  width:clamp(48px,4vw,66px); height:clamp(48px,4vw,66px);
-  border:1.5px dashed #8a8a72; border-radius:3px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  font-size:clamp(14px,1.1vw,18px); color:var(--xp-dim);
-  background:#fff; position:relative;
-}
-.dz .weight-hint{
-  position:absolute; bottom:4px; left:0; right:0;
-  text-align:center;
-  font-size:clamp(9px,0.65vw,11.5px);
-  color:var(--xp-dim);
-  line-height:1;
-  pointer-events:none;
-}
-.dz.filled{border-style:solid; border-color:var(--xp-blue-dark); color:#111; background:#eef3ff;}
-.dz.filled .weight-hint{color:#3a5bbf; opacity:.75;}
+  #lecture1 .btn {
+    background:#2563eb; color:#fff; border:none; padding:0.7rem 1.6rem;
+    border-radius:40px; font-weight:600; font-size:0.95rem; cursor:pointer;
+    transition:background 0.2s, transform 0.1s; display:inline-flex; align-items:center; gap:0.5rem;
+    box-shadow:0 4px 12px rgba(37,99,235,0.3);
+  }
+  #lecture1 .btn:hover { background:#1d4ed8; }
+  #lecture1 .btn:active { transform:scale(0.97); }
+  #lecture1 .btn-outline { background:transparent; color:#2563eb; border:2px solid #2563eb; box-shadow:none; }
+  #lecture1 .btn-outline:hover { background:#eff6ff; }
 
-.ladder{display:flex; flex-direction:column; gap:7px; margin:12px 0;}
-.rung{
-  display:flex; align-items:center; gap:9px;
-  font-size:clamp(12.5px,0.88vw,16px);
-  background:#fff; border:1px solid #cdd7ef; border-radius:3px;
-  padding:clamp(7px,0.8vw,12px) clamp(9px,1vw,14px);
-  flex-wrap:nowrap;
-}
-.rung .eq{color:#333; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis;}
-.rung .rem-slot{
-  width:clamp(34px,2.9vw,46px); height:clamp(34px,2.9vw,46px);
-  border:1.5px dashed #8a8a72; border-radius:3px;
-  display:flex; align-items:center; justify-content:center;
-  background:#fdfdf6; font-size:clamp(14px,1.1vw,18px);
-  flex-shrink:0;
-}
-.rung.filled .rem-slot{border-style:solid; border-color:var(--xp-blue-dark); background:#eef3ff;}
-.rem-pool{display:flex; gap:7px; justify-content:center; margin:10px 0; flex-wrap:wrap;}
+  #lecture1 .spec-link { background:linear-gradient(135deg,#eef2ff,#e0e7ff); border-radius:24px; padding:2rem; margin-top:1.4rem; border:1px solid #c7d2fe; }
+  #lecture1 .spec-link h3 { color:#3730a3; margin-top:0; }
+  #lecture1 .spec-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:1.1rem; margin-top:1.1rem; }
+  @media (max-width:640px) { #lecture1 .spec-grid { grid-template-columns:1fr; } }
+  #lecture1 .spec-item { background:#fff; padding:1.1rem; border-radius:16px; box-shadow:0 2px 8px rgba(0,0,0,0.02); border:1px solid #e0e7ff; }
+  #lecture1 .spec-item .emoji-big { font-size:1.7rem; margin-bottom:0.4rem; display:block; }
 
-.adder{
-  font-size:clamp(16px,1.4vw,25px);
-  text-align:right; letter-spacing:clamp(3px,0.4vw,6px);
-  margin:12px 0; color:#222;
-  overflow-x:auto; padding-bottom:4px;
-}
-.adder .line{display:flex; justify-content:flex-end; gap:7px;}
-.adder .num{color:var(--xp-dim);}
-.result-slots{display:flex; gap:clamp(4px,0.55vw,7px); justify-content:flex-end;}
-.res-slot{
-  width:clamp(28px,2.5vw,42px); height:clamp(34px,3vw,48px);
-  border:1.5px dashed #8a8a72; border-radius:3px;
-  display:flex; align-items:center; justify-content:center;
-  background:#fff; font-size:clamp(14px,1.1vw,18px);
-}
-.res-slot.filled{border-style:solid; border-color:var(--xp-blue-dark); background:#eef3ff;}
-.bit-pool{display:flex; gap:7px; justify-content:center; margin:12px 0; flex-wrap:wrap;}
-.hexcard{
-  width:clamp(48px,4vw,66px); height:clamp(48px,4vw,66px);
-  display:flex; align-items:center; justify-content:center;
-  font-size:clamp(15px,1.3vw,22px); font-weight:bold;
-}
+  details.collapsible {
+    background:#f8fafc; border-radius:16px; padding:0; margin:1rem 0;
+    border:1px solid #e2e8f0; overflow:hidden;
+    transition:box-shadow 0.2s;
+  }
+  details.collapsible[open] { box-shadow:0 4px 16px rgba(37,99,235,0.08); }
+  details.collapsible summary {
+    list-style:none; cursor:pointer; padding:1rem 1.4rem;
+    font-weight:600; color:#1e40af; font-size:1.02rem;
+    display:flex; align-items:center; gap:0.6rem;
+    user-select:none; transition:background 0.15s;
+  }
+  details.collapsible summary::-webkit-details-marker { display:none; }
+  details.collapsible summary::before {
+    content:'▶'; font-size:0.75rem; color:#2563eb;
+    transition:transform 0.2s; display:inline-block;
+  }
+  details.collapsible[open] summary::before { transform:rotate(90deg); }
+  details.collapsible summary:hover { background:#eff6ff; }
+  details.collapsible .content {
+    padding:0 1.4rem 1.2rem; border-top:1px solid #e2e8f0;
+    animation:slideDown 0.2s ease-out;
+  }
+  details.collapsible .content p:first-child { margin-top:1rem; }
 
-.feedback{margin-top:11px; font-size:clamp(12.5px,0.88vw,16px); border-radius:3px; padding:clamp(9px,0.9vw,13px) clamp(10px,1.1vw,16px); display:none;}
-.feedback.show{display:block;}
-.feedback.ok{background:#e4f7e4; color:#1e7a1e; border:1px solid #7fca7f;}
-.feedback.bad{background:#fbe4e4; color:#a33; border:1px solid #e39a9a;}
+  #lecture1 .quiz-question { margin-bottom:1.6rem; }
+  #lecture1 .quiz-question p.q-text { font-weight:600; font-size:1.05rem; margin-bottom:0.8rem; color:#0f172a; }
+  #lecture1 .quiz-option {
+    display:block; width:100%; text-align:left; background:#f8fafc; border:2px solid #e2e8f0;
+    padding:0.85rem 1.3rem; border-radius:14px; margin-bottom:0.6rem; font-size:0.98rem;
+    cursor:pointer; transition:all 0.15s; font-weight:500; color:#1e293b;
+  }
+  #lecture1 .quiz-option:hover:not(:disabled) { background:#eff6ff; border-color:#93c5fd; }
+  #lecture1 .quiz-option.correct { background:#dcfce7; border-color:#22c55e; color:#166534; }
+  #lecture1 .quiz-option.wrong { background:#fee2e2; border-color:#ef4444; color:#991b1b; }
+  #lecture1 .quiz-option:disabled { cursor:default; opacity:0.9; }
+  #lecture1 .quiz-feedback {
+    margin-top:0.6rem; font-weight:500; padding:0.6rem 0.9rem;
+    border-radius:10px; background:#f1f5f9; color:#1e293b; font-size:0.92rem;
+    display:none;
+  }
+  #lecture1 .quiz-feedback.show { display:block; }
+  #lecture1 .quiz-feedback.ok { background:#dcfce7; color:#166534; }
+  #lecture1 .quiz-feedback.err { background:#fee2e2; color:#991b1b; }
 
-.hint-btn{
-  font-size:clamp(11.5px,0.8vw,15.5px);
-  color:var(--xp-dim); background:#fdfdf6;
-  border:1px dashed #8a8a72; border-radius:3px;
-  padding:clamp(7px,0.7vw,11px) clamp(10px,0.9vw,15px);
-  cursor:pointer;
-}
-.hint-text{font-size:clamp(12.5px,0.88vw,16px); color:var(--xp-accent2); margin-top:9px; display:none; line-height:1.5;}
-.hint-text.show{display:block;}
+  #lecture1 .progress-bar { height:8px; background:#e2e8f0; border-radius:4px; margin:1.2rem 0 0.5rem; overflow:hidden; }
+  #lecture1 .progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#2563eb,#7c3aed); border-radius:4px; transition:width 0.4s ease; }
+  #lecture1 .progress-text { font-size:0.9rem; color:#64748b; text-align:center; }
 
-.cert{border:2px solid var(--xp-blue-dark); text-align:center; padding:0; transition:border-color .4s, box-shadow .4s;}
-.cert .winbody{background:linear-gradient(180deg,#fff7d6,#ffe9a8);}
-.cert .stamp{font-size:clamp(34px,3.6vw,56px);}
-.cert h2{margin:7px 0 4px; color:#5a4400; font-size:clamp(20px,1.6vw,28px);}
-.cert .code{font-family:Consolas,monospace; letter-spacing:2px; color:var(--xp-accent2); font-size:clamp(11px,0.8vw,15px); margin-top:11px; word-break:break-word;}
-.cert-preview{max-width:100%; border:1px solid #b89a3a; border-radius:4px; margin-top:14px; box-shadow:2px 2px 8px rgba(0,0,0,.3);}
-#certCanvas{display:none;}
-.rank-badge{
-  display:inline-block; margin-top:7px; padding:5px 14px; border-radius:20px;
-  font-weight:bold; font-size:clamp(12px,0.88vw,16px); border:2px solid;
-}
-.rank-novice{background:#efe6c9; color:#7a5a00; border-color:#b89a3a;}
-.rank-specialist{background:#d4e6ff; color:#0b3fae; border-color:#1c5adb;}
-.rank-grandmaster{background:linear-gradient(135deg,#ffe9a8,#ffcf40); color:#7a3f00; border-color:#c25400; box-shadow:0 0 14px rgba(255,180,0,.6);}
+  #lecture1 .path-builder {
+    background:#0b1120; border-radius:20px; padding:1.8rem;
+    color:#e2e8f0; font-family:'Consolas','Monaco',monospace;
+    margin:1.4rem 0;
+  }
+  #lecture1 .path-builder-title { color:#5eead4; font-weight:700; margin-bottom:1rem; font-size:1.05rem; }
+  #lecture1 .path-target {
+    background:rgba(94,234,212,0.08); border-left:3px solid #5eead4;
+    padding:1rem 1.2rem; border-radius:8px; margin-bottom:1.2rem;
+    font-size:0.95rem; color:#e2e8f0; line-height:1.6;
+    font-family:'Segoe UI', sans-serif;
+  }
+  #lecture1 .path-target strong { color:#5eead4; }
+  #lecture1 .path-slots {
+    background:#0a0e17; border-radius:12px; padding:1rem;
+    min-height:52px; display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;
+    border:1px solid #1e293b; margin-bottom:1rem;
+  }
+  #lecture1 .path-slots .sep { color:#475569; }
+  #lecture1 .path-chip {
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    color:#fff; padding:0.4rem 0.9rem; border-radius:8px;
+    font-size:0.9rem; cursor:default; font-weight:500;
+  }
+  #lecture1 .path-options {
+    display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem;
+  }
+  #lecture1 .path-opt {
+    background:rgba(37,99,235,0.15); color:#93c5fd;
+    border:1px solid rgba(37,99,235,0.4);
+    padding:0.5rem 1rem; border-radius:8px; cursor:pointer;
+    font-family:inherit; font-size:0.9rem; font-weight:500;
+    transition:all 0.15s;
+  }
+  #lecture1 .path-opt:hover:not(:disabled) { background:rgba(37,99,235,0.3); color:#fff; }
+  #lecture1 .path-opt:disabled { opacity:0.3; cursor:not-allowed; }
+  #lecture1 .path-feedback {
+    font-size:0.9rem; min-height:24px; margin-top:0.5rem;
+    font-family:'Segoe UI', sans-serif;
+  }
+  #lecture1 .path-feedback.ok { color:#5eead4; }
+  #lecture1 .path-feedback.err { color:#fca5a5; }
+  #lecture1 .path-reset {
+    background:transparent; color:#94a3b8; border:1px solid #334155;
+    padding:0.5rem 1.2rem; border-radius:8px; cursor:pointer;
+    font-family:inherit; font-size:0.85rem; margin-top:0.8rem;
+    transition:all 0.15s;
+  }
+  #lecture1 .path-reset:hover { color:#fff; border-color:#64748b; }
 
-footer.note{color:#eaf1ff; font-size:var(--fs-small); text-align:center; margin-top:16px; text-shadow:1px 1px 1px rgba(0,0,0,.3); position:relative; z-index:1;}
+  #lecture1 .match-grid {
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:1rem; margin:1.4rem 0;
+  }
+  @media (max-width:640px) { #lecture1 .match-grid { grid-template-columns:1fr; } }
+  #lecture1 .match-col h4 {
+    font-size:1rem; margin-bottom:0.7rem; color:#0f172a;
+    padding-bottom:0.4rem; border-bottom:2px solid #e2e8f0;
+  }
+  #lecture1 .match-item {
+    background:#f8fafc; border:2px solid #e2e8f0;
+    padding:0.8rem 1rem; border-radius:12px;
+    margin-bottom:0.6rem; cursor:pointer;
+    font-size:0.95rem; font-weight:500; color:#1e293b;
+    transition:all 0.15s; user-select:none;
+  }
+  #lecture1 .match-item:hover:not(.matched) { border-color:#93c5fd; background:#eff6ff; }
+  #lecture1 .match-item.selected { border-color:#2563eb; background:#dbeafe; box-shadow:0 0 0 3px rgba(37,99,235,0.15); }
+  #lecture1 .match-item.matched {
+    background:#dcfce7; border-color:#22c55e; color:#166534;
+    cursor:default; opacity:0.85;
+  }
+  #lecture1 .match-item.matched::after { content:' ✓'; font-weight:700; }
+  #lecture1 .match-item.shake { animation:shake 0.4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+  #lecture1 .match-score {
+    text-align:center; padding:0.8rem; border-radius:10px;
+    background:#eff6ff; color:#1e40af; font-weight:600; font-size:0.95rem;
+    margin-top:0.5rem;
+  }
 
-.taskbar{
-  position:fixed; left:0; right:0; bottom:0;
-  height:var(--taskbar-h);
-  z-index:20;
-  background:linear-gradient(180deg,#2f7de0 0%,#1c5adb 12%,#153fb0 90%);
-  border-top:1px solid #6fa8ff;
-  display:flex; align-items:center; gap:7px;
-  padding:0 clamp(7px,0.9vw,16px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-  padding-top:env(safe-area-inset-top,0px);
-  font-size:clamp(11px,0.8vw,15px);
-}
-.start-btn{
-  background:linear-gradient(180deg,#7fe37f,#2f9e2f 45%,#1e7a1e 50%,#3fb83f);
-  color:#fff; font-weight:bold; font-style:italic;
-  font-size:clamp(11.5px,0.85vw,15.5px);
-  border:1px solid #145214; border-radius:4px;
-  padding:clamp(5px,0.6vw,10px) clamp(10px,1vw,17px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
-  flex-shrink:0;
-  cursor:pointer;
-  font-family:inherit;
-}
-.task-current{
-  background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3); border-radius:3px;
-  color:#fff; font-size:clamp(10.5px,0.8vw,15px);
-  padding:clamp(5px,0.6vw,10px) clamp(7px,0.8vw,13px);
-  flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  min-width:0;
-}
-.task-clock{
-  color:#fff; font-size:clamp(10.5px,0.8vw,15px);
-  background:rgba(0,0,0,.15); border:1px solid rgba(255,255,255,.2); border-radius:3px;
-  padding:clamp(5px,0.6vw,10px) clamp(6px,0.7vw,11px);
-  flex-shrink:0;
-  cursor:pointer;
-}
-.task-sound{
-  color:#fff; font-size:clamp(12px,0.9vw,17px);
-  background:rgba(0,0,0,.15); border:1px solid rgba(255,255,255,.2); border-radius:3px;
-  padding:clamp(4px,0.55vw,9px) clamp(7px,0.8vw,13px);
-  cursor:pointer; min-width:clamp(34px,2.7vw,46px);
-  flex-shrink:0;
-  font-family:inherit;
-}
+  /* ============================================================
+     ЛЕКЦИЯ 2 — ВИРУСЫ
+  ============================================================ */
+  #lecture2 { background:#0a0e17; color:#e2e8f0; padding-bottom:3rem; }
+  #lecture2 .hero {
+    text-align:center; padding:3.5rem 2rem 2.5rem;
+    background:radial-gradient(circle at 50% 0%, #1a2332, #0a0e17);
+    border-bottom:1px solid #1e293b; position:relative; overflow:hidden;
+  }
+  #lecture2 .hero::before {
+    content:''; position:absolute; inset:0;
+    background-image:linear-gradient(rgba(0,255,100,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,100,0.03) 1px, transparent 1px);
+    background-size:40px 40px;
+    animation:gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { from{background-position:0 0;} to{background-position:40px 40px;} }
+  #lecture2 .hero h1 {
+    font-size:clamp(1.9rem,5vw,3.2rem); font-weight:800;
+    margin-bottom:1rem;
+    background:linear-gradient(135deg,#22c55e,#84cc16,#eab308);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    position:relative; z-index:1; font-family:'Consolas','Monaco',monospace;
+  }
+  #lecture2 .hero p { font-size:1.15rem; max-width:750px; margin:0 auto 1.5rem; color:#94a3b8; position:relative; z-index:1; }
+  #lecture2 .container { max-width:1150px; margin:0 auto; padding:0 1.5rem; position:relative; z-index:1; }
+  #lecture2 .card {
+    background:#111827; border-radius:20px; padding:2rem;
+    box-shadow:0 8px 30px rgba(0,0,0,0.4); margin-bottom:2rem;
+    border:1px solid #1e293b;
+  }
+  #lecture2 h2 {
+    font-size:1.9rem; font-weight:700; margin-bottom:1.4rem;
+    display:flex; align-items:center; gap:0.7rem; color:#f1f5f9;
+    font-family:'Consolas','Monaco',monospace;
+  }
+  #lecture2 h2::before { content:'> '; color:#22c55e; }
+  #lecture2 h3 { font-size:1.25rem; font-weight:600; margin:1.4rem 0 0.7rem; color:#4ade80; font-family:'Consolas','Monaco',monospace; }
+  #lecture2 p, #lecture2 li { line-height:1.7; color:#cbd5e1; font-size:1.03rem; }
+  #lecture2 ul, #lecture2 ol { padding-left:1.5rem; margin:1rem 0; }
+  #lecture2 li { margin-bottom:0.5rem; }
+  #lecture2 .accent { color:#22c55e; font-weight:600; font-family:'Consolas','Monaco',monospace; }
 
-.start-menu{
-  position:fixed; left:8px; bottom:calc(var(--taskbar-h) + 5px); z-index:25;
-  background:linear-gradient(180deg,#5ea3ff 0%,#1c5adb 25%,#0c3fb5 100%);
-  border:1px solid #06318f; border-radius:6px 6px 4px 4px;
-  padding:5px; min-width:220px;
-  box-shadow:3px 3px 14px rgba(0,0,0,.55);
-  display:none; transform-origin:bottom left;
-}
-.start-menu.open{display:block; animation:startPop .18s ease-out;}
-@keyframes startPop{from{opacity:0; transform:scale(.92) translateY(10px);} to{opacity:1; transform:none;}}
-.start-menu .sm-header{
-  background:linear-gradient(180deg,#3fb83f,#1e7a1e);
-  color:#fff; font-weight:bold; font-style:italic;
-  padding:8px 11px; border-radius:4px 4px 0 0;
-  font-size:13px; text-shadow:1px 1px 1px rgba(0,0,0,.5);
-  border:1px solid #145214;
-}
-.start-menu .sm-item{
-  display:block; width:100%; text-align:left;
-  background:transparent; border:none; color:#fff;
-  padding:9px 13px; font-size:12.5px; cursor:pointer;
-  border-radius:2px; margin-top:2px;
-  text-shadow:1px 1px 1px rgba(0,0,0,.4);
-  font-family:inherit;
-}
-.start-menu .sm-item:hover{background:rgba(255,255,255,.2);}
-.start-menu .sm-sep{height:1px; background:rgba(255,255,255,.25); margin:4px 6px;}
+  #lecture2 .grid-2 {
+    display:grid; grid-template-columns:repeat(2, 1fr);
+    gap:1.4rem; margin:1.4rem 0;
+  }
+  @media (max-width:640px) { #lecture2 .grid-2 { grid-template-columns:1fr; } }
 
-.bsod{
-  position:fixed; inset:0; z-index:9999;
-  background:#0000aa; color:#fff;
-  font-family:"Lucida Console",Consolas,monospace;
-  padding:clamp(18px,3.5vw,54px);
-  display:none; flex-direction:column; justify-content:center;
-  font-size:clamp(12px,0.9vw,16px); line-height:1.7;
-}
-.bsod.show{display:flex;}
-.bsod .bsod-h{
-  background:#aaa; color:#0000aa; padding:2px 10px;
-  align-self:flex-start; font-weight:bold; margin-bottom:18px;
-}
-.bsod p{margin:6px 0; max-width:900px;}
-.bsod .blink{animation:blink 1s infinite;}
-@keyframes blink{50%{opacity:0;}}
+  #lecture2 .feature-box {
+    background:#0a0e17; padding:1.4rem; border-radius:16px;
+    border-left:4px solid #22c55e; border-top:1px solid #1e293b; border-right:1px solid #1e293b; border-bottom:1px solid #1e293b;
+  }
+  #lecture2 .feature-box h4 { font-size:1.1rem; margin-bottom:0.6rem; color:#4ade80; font-family:'Consolas','Monaco',monospace; }
 
-.eye{
-  position:fixed; top:20px; right:20px; z-index:50;
-  font-size:clamp(26px,2.8vw,48px);
-  opacity:0; transition:opacity 3s ease;
-  pointer-events:none;
-}
-.eye.show{opacity:.85;}
+  #lecture2 .virus-card {
+    background:#0a0e17; padding:1.4rem; border-radius:16px;
+    border:1px solid #1e293b; transition:border-color 0.2s, transform 0.2s;
+  }
+  #lecture2 .virus-card:hover { border-color:#22c55e; transform:translateY(-3px); }
+  #lecture2 .virus-icon { font-size:2rem; margin-bottom:0.5rem; display:block; }
 
-.speedrun-badge{
-  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(.6);
-  z-index:60; pointer-events:none; opacity:0;
-  font-size:clamp(26px,3.6vw,58px); font-weight:bold;
-  color:#fff;
-  text-shadow:0 0 20px #ffcf40, 0 0 40px #ff7a00, 3px 3px 0 #c25400;
-  letter-spacing:3px;
-  transition:opacity .4s, transform .4s;
-}
-.speedrun-badge.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
-.speedrun-badge::before{content:"⚡ SPEEDRUN MODE ⚡"; display:block;}
+  #lecture2 .virus-anim {
+    width:100%; height:140px; background:#0a0e17; border-radius:16px; border:1px solid #1e293b;
+    display:flex; align-items:center; justify-content:center; gap:1.5rem; overflow:hidden; margin:1.4rem 0;
+  }
+  #lecture2 .virus-dot {
+    width:18px; height:18px; border-radius:50%; background:#ef4444;
+    box-shadow:0 0 16px #ef4444; animation:pulse 1.2s infinite;
+  }
+  #lecture2 .virus-dot:nth-child(2) { animation-delay:0.2s; background:#f97316; box-shadow:0 0 16px #f97316; }
+  #lecture2 .virus-dot:nth-child(3) { animation-delay:0.4s; background:#eab308; box-shadow:0 0 16px #eab308; }
+  #lecture2 .virus-dot:nth-child(4) { animation-delay:0.6s; background:#22c55e; box-shadow:0 0 16px #22c55e; }
+  @keyframes pulse { 0%,100%{transform:scale(1); opacity:1;} 50%{transform:scale(1.4); opacity:0.6;} }
+  #lecture2 .shield {
+    width:60px; height:70px; background:linear-gradient(135deg,#22c55e,#15803d);
+    clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.6rem;
+    animation:shieldPulse 2s infinite;
+  }
+  @keyframes shieldPulse { 0%,100%{filter:drop-shadow(0 0 8px #22c55e);} 50%{filter:drop-shadow(0 0 24px #22c55e);} }
 
-.bonus-hint{
-  text-align:center; margin-top:24px;
-  color:rgba(90,68,0,.35);
-  font-size:clamp(10.5px,0.8vw,13px);
-  cursor:pointer; user-select:none;
-  transition:color .3s;
-  letter-spacing:1px;
-  -webkit-user-select:none;
-}
-.bonus-hint:hover{color:rgba(90,68,0,.85);}
-.maze-wrap{
-  margin-top:14px; text-align:center;
-  background:#000; padding:clamp(9px,1.1vw,16px);
-  border-radius:6px; border:2px solid #1c5adb;
-  display:none;
-}
-.maze-wrap.show{display:block;}
-#mazeCanvas{
-  display:block; margin:0 auto;
-  background:#111;
-  border:2px solid #3fb83f;
-  max-width:100%; height:auto;
-  image-rendering:pixelated;
-  touch-action:none;
-}
-.maze-controls{
-  color:#8fe88f; font-family:"Lucida Console",monospace;
-  font-size:clamp(10.5px,0.8vw,13px);
-  margin-top:9px; line-height:1.5;
-}
-.maze-dpad{
-  display:none; margin-top:11px; gap:6px;
-  justify-content:center; align-items:center;
-  grid-template-columns:repeat(3,minmax(0,56px));
-  grid-template-rows:repeat(2,minmax(0,56px));
-}
-.maze-dpad.show{display:grid;}
-.maze-dpad button{
-  background:linear-gradient(180deg,#3fb83f,#1e7a1e);
-  color:#fff; border:1px solid #0d4d0d; border-radius:6px;
-  font-size:18px; cursor:pointer; font-weight:bold;
-  touch-action:none;
-}
-.maze-dpad .dpad-up{grid-column:2; grid-row:1;}
-.maze-dpad .dpad-left{grid-column:1; grid-row:2;}
-.maze-dpad .dpad-down{grid-column:2; grid-row:2;}
-.maze-dpad .dpad-right{grid-column:3; grid-row:2;}
+  #lecture2 details.collapsible-dark {
+    background:#0a0e17; border-radius:14px; margin:1rem 0;
+    border:1px solid #1e293b; overflow:hidden;
+    transition:border-color 0.2s;
+  }
+  #lecture2 details.collapsible-dark[open] { border-color:#22c55e; }
+  #lecture2 details.collapsible-dark summary {
+    list-style:none; cursor:pointer; padding:1rem 1.4rem;
+    font-weight:600; color:#4ade80; font-size:1.02rem;
+    display:flex; align-items:center; gap:0.6rem;
+    user-select:none; transition:background 0.15s;
+    font-family:'Consolas','Monaco',monospace;
+  }
+  #lecture2 details.collapsible-dark summary::-webkit-details-marker { display:none; }
+  #lecture2 details.collapsible-dark summary::before {
+    content:'▶'; font-size:0.75rem; color:#22c55e;
+    transition:transform 0.2s; display:inline-block;
+  }
+  #lecture2 details.collapsible-dark[open] summary::before { transform:rotate(90deg); }
+  #lecture2 details.collapsible-dark summary:hover { background:rgba(34,197,94,0.06); }
+  #lecture2 details.collapsible-dark .content {
+    padding:0 1.4rem 1.2rem; border-top:1px solid #1e293b;
+    animation:slideDown 0.2s ease-out;
+  }
+  #lecture2 details.collapsible-dark .content p:first-child { margin-top:1rem; }
 
-.maze-win{
-  display:none;
-  background:linear-gradient(135deg,#ffe9a8,#ffcf40);
-  border:3px solid #c25400;
-  border-radius:8px; padding:clamp(14px,1.8vw,26px);
-  margin-top:14px;
-  text-align:center;
-  box-shadow:0 0 30px rgba(255,180,0,.7);
-  animation:fade .5s ease;
-}
-.maze-win.show{display:block;}
-.maze-win h3{margin:0 0 10px; color:#7a3f00; font-size:clamp(16px,1.4vw,24px);}
-.maze-win p{margin:8px 0; color:#5a4400; font-size:clamp(12.5px,0.9vw,16px);}
+  #lecture2 .dnd-wrap {
+    background:#0a0e17; border-radius:16px; border:1px solid #1e293b;
+    padding:1.5rem; margin:1.4rem 0;
+  }
+  #lecture2 .dnd-pool {
+    background:#111827; border-radius:12px; padding:1rem;
+    min-height:70px; display:flex; flex-wrap:wrap; gap:0.6rem;
+    border:1px dashed #334155; margin-bottom:1.2rem;
+  }
+  #lecture2 .dnd-zones {
+    display:grid; grid-template-columns:1fr 1fr; gap:1rem;
+  }
+  @media (max-width:640px) { #lecture2 .dnd-zones { grid-template-columns:1fr; } }
+  #lecture2 .dnd-zone {
+    background:#111827; border:2px dashed #334155;
+    border-radius:12px; padding:1rem; min-height:120px;
+    transition:all 0.2s;
+  }
+  #lecture2 .dnd-zone.over { border-color:#22c55e; background:rgba(34,197,94,0.08); }
+  #lecture2 .dnd-zone.safe { border-color:#22c55e; }
+  #lecture2 .dnd-zone.danger { border-color:#ef4444; }
+  #lecture2 .dnd-zone-title {
+    font-size:0.85rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.05em; margin-bottom:0.8rem;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'Consolas','Monaco',monospace;
+  }
+  #lecture2 .dnd-zone.safe .dnd-zone-title { color:#4ade80; }
+  #lecture2 .dnd-zone.danger .dnd-zone-title { color:#f87171; }
+  #lecture2 .dnd-count {
+    background:rgba(255,255,255,0.08); padding:0.15rem 0.5rem;
+    border-radius:6px; font-size:0.75rem;
+  }
+  #lecture2 .dnd-item {
+    background:linear-gradient(135deg,#1e293b,#334155);
+    color:#e2e8f0; padding:0.5rem 0.9rem; border-radius:8px;
+    font-family:'Consolas','Monaco',monospace; font-size:0.88rem;
+    cursor:grab; user-select:none; display:inline-flex;
+    align-items:center; gap:0.4rem; margin:0.2rem;
+    transition:transform 0.15s, box-shadow 0.15s;
+    border:1px solid #475569;
+  }
+  #lecture2 .dnd-item:active { cursor:grabbing; }
+  #lecture2 .dnd-item.dragging { opacity:0.4; transform:scale(0.95); }
+  #lecture2 .dnd-item.correct { background:linear-gradient(135deg,#166534,#22c55e); border-color:#22c55e; }
+  #lecture2 .dnd-item.wrong { background:linear-gradient(135deg,#991b1b,#ef4444); border-color:#ef4444; animation:shake 0.4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);} 75%{transform:translateX(5px);} }
+  #lecture2 .dnd-feedback {
+    margin-top:1.2rem; padding:1rem; border-radius:10px;
+    font-weight:500; font-size:0.95rem; text-align:center;
+    background:rgba(255,255,255,0.05); color:#cbd5e1;
+  }
+  #lecture2 .dnd-feedback.ok { background:rgba(34,197,94,0.15); color:#86efac; }
+  #lecture2 .dnd-feedback.partial { background:rgba(234,179,8,0.15); color:#fde047; }
+  #lecture2 .dnd-reset {
+    background:transparent; color:#94a3b8; border:1px solid #334155;
+    padding:0.5rem 1.2rem; border-radius:8px; cursor:pointer;
+    font-family:'Consolas','Monaco',monospace; font-size:0.85rem;
+    margin-top:0.8rem; transition:all 0.15s;
+  }
+  #lecture2 .dnd-reset:hover { color:#fff; border-color:#64748b; }
 
-@media (max-width:600px){
-  .maze-dpad{display:grid;}
-  .maze-dpad:not(.show){display:grid;}
-}
+  #lecture2 .av-game {
+    background:#0a0e17; border-radius:16px; border:1px solid #1e293b;
+    padding:1.5rem; margin:1.4rem 0;
+  }
+  #lecture2 .av-situation {
+    background:linear-gradient(135deg,#1e293b,#0f172a);
+    border-radius:12px; padding:1.4rem; margin-bottom:1.2rem;
+    border-left:4px solid #eab308;
+  }
+  #lecture2 .av-situation-label {
+    font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase;
+    color:#eab308; font-weight:700; margin-bottom:0.5rem;
+    font-family:'Consolas','Monaco',monospace;
+  }
+  #lecture2 .av-situation-text { color:#f1f5f9; font-size:1rem; line-height:1.6; }
+  #lecture2 .av-actions { display:flex; flex-direction:column; gap:0.6rem; }
+  #lecture2 .av-action {
+    text-align:left; padding:0.9rem 1.2rem; border-radius:10px;
+    border:2px solid #334155; background:rgba(255,255,255,0.03);
+    color:#e2e8f0; cursor:pointer; transition:all 0.15s;
+    font-size:0.95rem; font-family:inherit; font-weight:500;
+  }
+  #lecture2 .av-action:hover:not(:disabled) {
+    border-color:#22c55e; background:rgba(34,197,94,0.08);
+    transform:translateX(4px);
+  }
+  #lecture2 .av-action:disabled { cursor:default; }
+  #lecture2 .av-action.correct { background:rgba(34,197,94,0.15); border-color:#22c55e; color:#86efac; }
+  #lecture2 .av-action.wrong { background:rgba(239,68,68,0.15); border-color:#ef4444; color:#fca5a5; }
+  #lecture2 .av-feedback {
+    margin-top:1rem; padding:0.9rem 1.2rem; border-radius:10px;
+    font-size:0.92rem; line-height:1.5;
+  }
+  #lecture2 .av-feedback.ok { background:rgba(34,197,94,0.12); color:#86efac; }
+  #lecture2 .av-feedback.err { background:rgba(239,68,68,0.12); color:#fca5a5; }
+  #lecture2 .av-progress-info {
+    display:flex; justify-content:space-between; align-items:center;
+    color:#94a3b8; font-size:0.85rem; margin-bottom:0.8rem;
+    font-family:'Consolas','Monaco',monospace;
+  }
+  #lecture2 .av-next {
+    background:linear-gradient(135deg,#22c55e,#15803d); color:#fff; border:none;
+    padding:0.7rem 1.6rem; border-radius:30px; font-weight:600; font-size:0.9rem;
+    cursor:pointer; margin-top:1rem; font-family:inherit;
+    box-shadow:0 4px 16px rgba(34,197,94,0.3);
+    transition:transform 0.1s;
+  }
+  #lecture2 .av-next:hover { box-shadow:0 6px 24px rgba(34,197,94,0.5); }
+  #lecture2 .av-next:active { transform:scale(0.97); }
 
-@media (prefers-reduced-motion: reduce){
-  .screen.active{animation:none;}
-  *{transition:none !important;}
-  .eye{transition:none;}
-}
+  #lecture2 .truefalse-question {
+    background:#0a0e17; border-radius:14px; border:1px solid #1e293b;
+    padding:1.2rem 1.4rem; margin-bottom:1rem;
+  }
+  #lecture2 .tf-text { color:#e2e8f0; font-size:1rem; margin-bottom:1rem; line-height:1.5; }
+  #lecture2 .tf-buttons { display:flex; gap:0.7rem; flex-wrap:wrap; }
+  #lecture2 .tf-btn {
+    flex:1; min-width:100px; padding:0.7rem 1rem; border-radius:10px;
+    border:2px solid #334155; background:transparent; color:#e2e8f0;
+    font-weight:600; cursor:pointer; transition:all 0.15s; font-size:0.95rem;
+  }
+  #lecture2 .tf-btn:hover:not(:disabled) { border-color:#22c55e; background:rgba(34,197,94,0.1); }
+  #lecture2 .tf-btn:disabled { cursor:default; opacity:0.7; }
+  #lecture2 .tf-btn.correct { background:rgba(34,197,94,0.2); border-color:#22c55e; color:#86efac; }
+  #lecture2 .tf-btn.wrong { background:rgba(239,68,68,0.2); border-color:#ef4444; color:#fca5a5; }
+  #lecture2 .tf-feedback {
+    margin-top:0.7rem; padding:0.6rem 0.9rem; border-radius:8px;
+    font-size:0.9rem; display:none;
+  }
+  #lecture2 .tf-feedback.show { display:block; }
+  #lecture2 .tf-feedback.ok { background:rgba(34,197,94,0.12); color:#86efac; }
+  #lecture2 .tf-feedback.err { background:rgba(239,68,68,0.12); color:#fca5a5; }
+
+  #lecture2 .tf-score {
+    margin-top:1.2rem; padding:1rem 1.2rem; border-radius:12px;
+    background:rgba(94,234,212,0.1); border:1px solid rgba(94,234,212,0.3);
+    color:#5eead4; font-weight:600; text-align:center; font-size:1rem;
+    font-family:'Consolas','Monaco',monospace;
+  }
+
+  footer {
+    text-align:center; padding:2rem 1rem; color:#64748b; font-size:0.9rem;
+    border-top:1px solid #e2e8f0; background:#f8fafc;
+  }
+
+  .fade-in { opacity:0; transform:translateY(16px); transition:opacity 0.5s ease, transform 0.5s ease; }
+  .fade-in.visible { opacity:1; transform:translateY(0); }
+
+  @media (max-width:640px) {
+    .app-header { padding:0.5rem 0.8rem; }
+    #lecture1 .card, #lecture2 .card { padding:1.4rem; }
+  }
 </style>
 </head>
 <body>
-<div id="app">
 
-  <header class="bar" id="topbar" style="display:none;">
-    <div class="statuswin">
-      <div class="topline">
-        <span id="whoTag" class="who"></span>
-        <span class="score">★ <span id="scoreTag">0</span></span>
+<header class="app-header">
+  <div class="app-logo"><span>📚</span> Информатика</div>
+  <button class="burger" id="burgerBtn" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+  <nav class="lecture-tabs" id="lectureTabs">
+    <button class="tab-btn active" data-target="lecture1">📁 Файловая система</button>
+    <button class="tab-btn" data-target="lecture2">🦠 Вирусы и антивирусы</button>
+  </nav>
+</header>
+
+<!-- ============================================================
+     ЛЕКЦИЯ 1 — ФАЙЛОВАЯ СИСТЕМА
+============================================================ -->
+<section id="lecture1" class="lecture active">
+  <div class="hero">
+    <h1>Файловая система</h1>
+    <p>Как компьютер хранит, находит и управляет данными. От теории до практики разработки ПО.</p>
+  </div>
+  <div class="container">
+    <div class="card fade-in">
+      <h2>📌 Что такое файловая система?</h2>
+      <p><span class="accent">Файловая система (ФС)</span> — это часть операционной системы, которая определяет способ организации, хранения, именования и доступа к файлам на носителях информации. Она представляет собой иерархическую структуру каталогов (папок) и файлов.</p>
+      <p>Представьте себе библиотеку: книги — это файлы, а полки и разделы — это каталоги. Чтобы найти нужную книгу, вы идёте по разделам: сначала в нужный зал, затем к нужному стеллажу, потом к полке. Так же работает и файловая система — вы указываете путь от корня до нужного файла.</p>
+      <div class="grid-2">
+        <div class="feature-box"><h4>🗂️ Файл</h4><p>Именованная область данных на носителе. Имеет имя, расширение, размер, дату создания и атрибуты.</p></div>
+        <div class="feature-box"><h4>📁 Каталог (папка)</h4><p>Контейнер для файлов и других каталогов. Организует иерархическую структуру.</p></div>
+        <div class="feature-box"><h4>🔗 Путь</h4><p>Адрес файла: последовательность каталогов, разделённых спецсимволом (в Windows — <code>\</code>, в Linux — <code>/</code>).</p></div>
+        <div class="feature-box"><h4>💾 Носитель</h4><p>Физическое устройство (HDD, SSD, флешка), на котором размещается файловая система.</p></div>
       </div>
-      <div class="progress"><i id="progFill"></i></div>
+      <h3>Основные функции файловой системы</h3>
+      <ul>
+        <li>Создание, удаление, переименование файлов и каталогов.</li>
+        <li>Чтение и запись данных.</li>
+        <li>Управление правами доступа.</li>
+        <li>Обеспечение целостности данных при сбоях.</li>
+        <li>Кэширование для ускорения операций.</li>
+      </ul>
     </div>
-  </header>
 
-  <section class="screen active" id="s-onboard">
-    <div class="win">
-      <div class="titlebar"><span>🖥️ Станция «Горизонт-9».exe</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-        <div class="lvl-tag">ДОСТУП ЗАБЛОКИРОВАН</div>
-        <h1 style="margin:2px 0 10px; font-size:var(--fs-h1); color:var(--xp-blue-dark);">Код тайного шифра</h1>
-        <p style="color:#333;">
-          Станция обесточена, все двери заперты на кодовые замки. Единственный способ пройти —
-          разобраться, как устроены системы счисления, и взломать десять уровней защиты.
-          Перед каждым уровнем — теория с нуля: если ты никогда не слышал про двоичную систему,
-          просто читай блоки по порядку. Подсказки — со штрафом, кнопка сброса — если запутался.
-        </p>
-        <p style="font-weight:bold; margin-top:16px;">Как к тебе обращаться?</p>
-        <input type="text" id="nickInput" placeholder="Позывной (например, Байт)" maxlength="18">
-        <p style="font-weight:bold; margin-top:16px;">Выбери значок</p>
-        <div class="avatars" id="avatarPick">
-          <button data-a="🛰️">🛰️</button>
-          <button data-a="💻">💻</button>
-          <button data-a="🦾">🦾</button>
-          <button data-a="👾">👾</button>
-          <button data-a="🤖">🤖</button>
-          <button data-a="🔧">🔧</button>
+    <div class="card fade-in">
+      <h2>📂 Типы файловых систем</h2>
+      <p>Разные операционные системы используют разные файловые системы. У каждой — свои особенности, преимущества и ограничения.</p>
+      
+      <details class="collapsible">
+        <summary>🪟 Файловые системы Windows (NTFS, FAT32, exFAT)</summary>
+        <div class="content">
+          <p><strong>NTFS</strong> — современная журналируемая файловая система Windows. Поддерживает:</p>
+          <ul>
+            <li>Права доступа к файлам и папкам (ACL).</li>
+            <li>Шифрование (EFS) и сжатие данных.</li>
+            <li>Квоты на дисковое пространство.</li>
+            <li>Максимальный размер файла — до 16 ТБ и больше.</li>
+            <li>Журналирование — при сбое питания система быстро восстанавливается.</li>
+          </ul>
+          <p><strong>FAT32</strong> — устаревшая, но совместимая со всеми системами. Главный минус — ограничение файла в 4 ГБ.</p>
+          <p><strong>exFAT</strong> — современная замена FAT32, используется на флешках. Нет ограничения 4 ГБ, совместима с Windows, macOS и Linux.</p>
         </div>
-        <div class="row-btns">
-          <button class="btn primary" id="startBtn" disabled>Начать взлом →</button>
+      </details>
+
+      <details class="collapsible">
+        <summary>🐧 Файловые системы Linux (ext4, XFS, Btrfs)</summary>
+        <div class="content">
+          <p><strong>ext4</strong> — стандартная ФС для большинства дистрибутивов Linux. Надёжная, быстрая, поддерживает большие объёмы.</p>
+          <p><strong>XFS</strong> — высокопроизводительная ФС для серверов, хорошо работает с большими файлами.</p>
+          <p><strong>Btrfs</strong> — современная ФС с поддержкой снапшотов (мгновенных снимков состояния), сжатия и самовосстановления данных. Идеальна для резервного копирования.</p>
+          <p>В Linux нет букв дисков (C:, D:). Всё начинается от корня <code>/</code>, а дополнительные диски подключаются в определённые папки (например, <code>/mnt/data</code>).</p>
         </div>
-      </div>
+      </details>
+
+      <details class="collapsible">
+        <summary>🍎 Файловые системы macOS (APFS, HFS+)</summary>
+        <div class="content">
+          <p><strong>APFS</strong> (Apple File System) — современная ФС Apple, оптимизирована для SSD. Поддерживает:</p>
+          <ul>
+            <li>Шифрование на уровне файлов.</li>
+            <li>Снапшоты и клонирование.</li>
+            <li>Быстрое копирование больших файлов.</li>
+            <li>Эффективное использование пространства.</li>
+          </ul>
+          <p><strong>HFS+</strong> — предшественница APFS, использовалась до 2017 года.</p>
+        </div>
+      </details>
     </div>
-  </section>
 
-  <!-- УРОВЕНЬ 1 -->
-  <section class="screen" id="s-1">
-    <div class="win">
-      <div class="titlebar"><span>🔒 Уровень 1 — Замок с тумблерами</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 1 / 10</div>
-      <h2 class="lvl-title">Позиционные системы счисления</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: что такое система счисления</summary>
-        <div class="body">
-          <b>Система счисления</b> — это способ записывать числа с помощью ограниченного набора знаков (цифр).
-          Знаков может быть разное количество, и от этого зависит «основание» системы.
-          Например, в привычной нам системе 10 цифр (0–9), поэтому она называется <b>десятичной</b>.
-          В компьютере используют всего 2 цифры (0 и 1) — это <b>двоичная</b> система.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Теория: позиционные и непозиционные системы</summary>
-        <div class="body">
-          В римской системе цифра всегда значит одно и то же: <code>X</code> — это всегда 10, где бы она ни стояла.
-          Это <b>непозиционная</b> система: значение цифры не зависит от места.
-          Попробуй записать римскими цифрами 1998 — получится громоздкое <code>MCMXCVIII</code>.
-          А в привычном числе <code>555</code> каждая пятёрка означает разное: 500, 50 и 5.
-          Место (позиция) цифры определяет её вес. Это <b>позиционная</b> система.
-          Все системы, с которыми мы будем работать, — позиционные.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: вес разряда</summary>
-        <div class="body">
-          В любой позиционной системе у каждого разряда (места цифры) есть <b>вес</b> — во сколько раз
-          этот разряд «дороже» самого правого. В десятичной: 1, 10, 100, 1000... — каждый следующий
-          в 10 раз больше. В двоичной: 1, 2, 4, 8, 16, 32, 64, 128... — каждый следующий в 2 раза больше.
-          Число = сумма цифра × вес её разряда. Именно так мы считаем и в жизни:
-          <code>347 = 3·100 + 4·10 + 7·1</code>.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: как читать двоичное число</summary>
-        <div class="body">
-          Возьмём <code>1011₂</code> (индекс ₂ значит «в двоичной системе»). Веса справа налево: 1, 2, 4, 8.
-          Считаем: 1·8 + 0·4 + 1·2 + 1·1 = 8 + 0 + 2 + 1 = <b>11</b>.
-          Нули просто «выключают» вес — можно складывать только те веса, где стоит единица.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Частая ошибка новичка</summary>
-        <div class="body">
-          Нельзя путать <code>11₁₀</code> и <code>11₂</code>: первое — одиннадцать, второе — три.
-          Чтобы не путаться, всегда указывай индекс системы или пиши значок <code>₂</code> для двоичной.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: почему компьютер выбрал 0 и 1</summary>
-        <div class="body">
-          Внутри процессора миллиарды транзисторов, и у каждого устойчивы только два состояния:
-          «есть ток» и «нет тока». Надёжно различить десять разных уровней напряжения гораздо сложнее,
-          поэтому компьютер «мыслит» двумя символами. Байт — это 8 таких транзисторов (8 бит).
-          Если все включены: 128+64+32+16+8+4+2+1 = 255. Значит, один байт хранит любое число от 0 до 255 —
-          ровно 256 значений. Отсюда диапазон яркости цвета 0–255 в графике.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> каждый разряд двоичного числа — это вес, равный степени двойки.
-      Справа налево: 1, 2, 4, 8, 16, 32, 64, 128.</div>
-
-      <div class="task-text">
-        Загадка: сначала перетащи веса на нужные тумблеры (по возрастанию слева направо: 128…1),
-        затем щелчками включи тумблеры так, чтобы сумма включённых весов дала <b>13</b>.
-      </div>
-
-      <div class="weight-pool" id="l1-pool"></div>
-      <div class="toggle-rack" id="l1-rack"></div>
-      <div class="sum-readout">Собрано: <b id="l1-sum">0</b> / нужно 13</div>
-
-      <div class="row-btns">
-        <button class="hint-btn" id="l1-hint">🔍 Подсказка (−5 очков)</button>
-        <button class="btn reset" id="l1-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l1-hint-text">13 = 8 + 4 + 1. Включи тумблеры под весами 8, 4 и 1.</div>
-      <div class="feedback" id="l1-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l1-check">Проверить замок</button>
-      </div>
+    <div class="card fade-in">
+      <h2>🌳 Интерактивное дерево каталогов</h2>
+      <p>Нажмите на папки, чтобы раскрыть или свернуть их. Это макет реальной структуры папок в Windows.</p>
+      <div class="fs-visual" id="fsTreeL1"></div>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
+        <button class="btn btn-outline" id="expandAllL1">📂 Раскрыть всё</button>
+        <button class="btn btn-outline" id="collapseAllL1">📁 Свернуть всё</button>
       </div>
     </div>
-  </section>
 
-  <!-- УРОВЕНЬ 2 -->
-  <section class="screen" id="s-2">
-    <div class="win">
-      <div class="titlebar"><span>📡 Уровень 2 — Дешифровка сообщения</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 2 / 10</div>
-      <h2 class="lvl-title">Перевод из 2-й системы в 10-ю</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: развёрнутая формула числа</summary>
-        <div class="body">
-          Любое число в позиционной системе можно записать как сумму: <b>цифра × основание<sup>позиция</sup></b>.
-          Для двоичного числа <code>d₇d₆d₅d₄d₃d₂d₁d₀</code> формула такая:
-          <code>d₇·2⁷ + d₆·2⁶ + ... + d₁·2¹ + d₀·2⁰</code>.
-          Помни: любое число в степени 0 равно 1, поэтому самый правый разряд всегда весит 1.
+    <div class="card fade-in">
+      <h2>📝 Пути: абсолютные и относительные</h2>
+      <p>Путь к файлу может быть двух видов — и это важно понимать разработчику.</p>
+      
+      <div class="grid-2">
+        <div class="feature-box">
+          <h4>🔵 Абсолютный путь</h4>
+          <p>Начинается от корня системы. Всегда указывает на один и тот же файл, независимо от текущего положения.</p>
+          <p><code>C:\Users\Student\Documents\project\main.py</code></p>
+          <p><code>/home/student/project/main.py</code></p>
         </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: пошаговый перевод 1011₂</summary>
-        <div class="body">
-          Расставим веса над цифрами: 8, 4, 2, 1.<br>
-          <code>1·8 = 8</code><br>
-          <code>0·4 = 0</code><br>
-          <code>1·2 = 2</code><br>
-          <code>1·1 = 1</code><br>
-          Складываем: 8 + 0 + 2 + 1 = <b>11₁₀</b>.
+        <div class="feature-box">
+          <h4>🟢 Относительный путь</h4>
+          <p>Начинается от текущей папки. Использует специальные обозначения <code>.</code> (текущая папка) и <code>..</code> (родительская папка).</p>
+          <p><code>project\main.py</code> — если мы уже в папке Documents</p>
+          <p><code>../config.json</code> — на уровень выше</p>
         </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: складывай только единицы</summary>
-        <div class="body">
-          Нули ничего не добавляют к сумме, поэтому можно просто выписать веса тех разрядов, где стоят
-          единицы, и сложить их. Например, <code>01001000₂</code>: единицы на позициях с весами 64 и 8,
-          значит число = 64 + 8 = <b>72</b>.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Частая ошибка: считать слева направо</summary>
-        <div class="body">
-          Веса растут <b>справа налево</b>, а не наоборот! Самый правый бит — это 1, следующий — 2,
-          потом 4, 8, 16... Если посчитать слева направо, получится совсем другое (неправильное) число.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: почему 8 бит — это байт</summary>
-        <div class="body">
-          8 бит позволяют закодировать 256 значений — этого хватает, чтобы закодировать все латинские
-          буквы, цифры, знаки препинания и управляющие символы. Так появилась таблица ASCII.
-          Именно поэтому байт стал стандартной единицей информации.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> перевести из 2-й в 10-ю = сложить веса разрядов, где стоит единица.</div>
-
-      <div class="task-text">
-        Перехвачен код <b>01001000</b>. Перетащи в ячейки под единицами
-        соответствующий вес, затем впиши итоговую сумму — это и есть расшифрованное число.
-      </div>
-      <div class="weight-pool" id="l2-pool"></div>
-      <div class="dz-row" id="l2-row"></div>
-      <div style="text-align:center; margin-top:18px;">
-        <input type="text" id="l2-answer" inputmode="numeric" placeholder="Итоговое число" style="max-width:240px; text-align:center; display:inline-block;">
       </div>
 
-      <div class="row-btns">
-        <button class="hint-btn" id="l2-hint">🔍 Подсказка (−10 очков)</button>
-        <button class="btn reset" id="l2-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l2-hint-text">Единицы стоят в разрядах с весами 64 и 8. Сложи: 64 + 8 = 72.</div>
-      <div class="feedback" id="l2-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l2-check">Проверить</button>
-      </div>
+      <details class="collapsible">
+        <summary>💡 Зачем это нужно разработчику?</summary>
+        <div class="content">
+          <p>В коде программы вы постоянно работаете с путями:</p>
+          <ul>
+            <li>Открываете файлы конфигурации — обычно относительный путь от папки проекта.</li>
+            <li>Сохраняете пользовательские данные — абсолютный путь в системную папку.</li>
+            <li>Загружаете ресурсы (картинки, звуки) — относительный путь от папки приложения.</li>
+          </ul>
+          <p>Неправильный путь — одна из самых частых ошибок начинающих программистов. Если программа не находит файл, скорее всего дело именно в пути.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card fade-in">
+      <h2>🧩 Собери путь к файлу</h2>
+      <p>Прочитайте описание — где лежит файл. Затем расставьте элементы пути в правильном порядке (от корня к файлу).</p>
+      
+      <div class="path-builder" id="pathBuilderL1">
+        <div class="path-builder-title">// path_builder.exe</div>
+        <div class="path-target" id="pathTargetL1"></div>
+        <div class="path-slots" id="pathSlotsL1"></div>
+        <div class="path-options" id="pathOptionsL1"></div>
+        <div class="path-feedback" id="pathFeedbackL1"></div>
+        <button class="path-reset" id="pathResetL1">↻ Заново</button>
       </div>
     </div>
-  </section>
 
-  <!-- УРОВЕНЬ 3 -->
-  <section class="screen" id="s-3">
-    <div class="win">
-      <div class="titlebar"><span>🗝️ Уровень 3 — Собери шифр</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 3 / 10</div>
-      <h2 class="lvl-title">Перевод из 10-й системы в 2-ю</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: обратная задача</summary>
-        <div class="body">
-          Мы умеем переводить из двоичной в десятичную. Теперь обратная задача: есть обычное
-          число (например, 22), нужно получить его двоичный код.
+    <div class="card fade-in">
+      <h2>🎯 Соедини понятие и определение</h2>
+      <p>Нажми на понятие слева, затем на соответствующее определение справа. Варианты справа перемешаны.</p>
+      <div class="match-grid" id="matchGridL1">
+        <div class="match-col">
+          <h4>Понятия</h4>
+          <div id="matchLeftL1"></div>
         </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Теория: метод деления с остатком</summary>
-        <div class="body">
-          Число делится на 2 столько раз, пока не получится 0. На каждом шаге записывается остаток
-          (0 или 1). Затем остатки читаются <b>снизу вверх</b> — это и есть двоичный код.
-          Почему работает? Потому что остаток от деления на 2 — это младший бит числа, а частное —
-          «сдвиг» числа вправо на один разряд.
+        <div class="match-col">
+          <h4>Определения</h4>
+          <div id="matchRightL1"></div>
         </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: переводим 22</summary>
-        <div class="body">
-          <code>22 ÷ 2 = 11</code>, остаток <b>0</b><br>
-          <code>11 ÷ 2 = 5</code>, остаток <b>1</b><br>
-          <code>5 ÷ 2 = 2</code>, остаток <b>1</b><br>
-          <code>2 ÷ 2 = 1</code>, остаток <b>0</b><br>
-          <code>1 ÷ 2 = 0</code>, остаток <b>1</b><br>
-          Читаем снизу вверх: <b>10110₂</b>.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: самопроверка через веса</summary>
-        <div class="body">
-          Получив двоичный код, всегда можно проверить себя способом из уровня 2 — сложить веса
-          разрядов, где стоят единицы. Для 10110: 16 + 4 + 2 = 22. Совпало — перевод верный.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Частая ошибка: читать остатки сверху вниз</summary>
-        <div class="body">
-          Если прочитать остатки в том порядке, в котором они получились (сверху вниз), число окажется
-          перевёрнутым. Первый остаток — это младший бит (самый правый), последний — старший.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: этот алгоритм знает каждый процессор</summary>
-        <div class="body">
-          Деление на 2 с остатком процессор выполняет за один такт — это просто сдвиг вправо.
-          А в Древнем Египте был похожий метод удвоения для умножения, задолго до появления компьютеров.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> делим на 2 до нуля, остатки читаем снизу вверх — это и есть двоичный код.</div>
-
-      <div class="task-text">
-        Нужно закодировать число <b>19</b>. На каждой ступени перетащи
-        нужный остаток (0 или 1) в ячейку.
       </div>
-      <div class="rem-pool" id="l3-pool"></div>
-      <div class="ladder" id="l3-ladder"></div>
-      <div class="sum-readout">Код (снизу вверх): <b id="l3-result">— — — — —</b></div>
+      <div class="match-score" id="matchScoreL1">Соединено пар: 0 из 6</div>
+    </div>
 
-      <div class="row-btns">
-        <button class="hint-btn" id="l3-hint">🔍 Подсказка (−15 очков)</button>
-        <button class="btn reset" id="l3-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l3-hint-text">19 = 16 + 2 + 1 → двоичный код 10011.</div>
-      <div class="feedback" id="l3-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l3-check">Проверить</button>
-      </div>
+    <div class="card fade-in">
+      <h2>🧑‍💻 Связь со специальностью</h2>
+      <p>Понимание файловой системы — базовый навык для будущего разработчика.</p>
+      <div class="spec-link">
+        <h3>Почему разработчику ПО важно знать файловые системы?</h3>
+        <div class="spec-grid">
+          <div class="spec-item"><span class="emoji-big">📂</span><strong>Работа с файлами в коде</strong><p>Чтение конфигов, логов, сохранение данных — везде нужны пути и операции ввода-вывода.</p></div>
+          <div class="spec-item"><span class="emoji-big">⚙️</span><strong>Кроссплатформенность</strong><p>Программа должна работать в Windows и Linux. Правильная работа с путями — залог переносимости.</p></div>
+          <div class="spec-item"><span class="emoji-big">🔐</span><strong>Права доступа</strong><p>Приложения должны корректно обрабатывать ошибки доступа к файлам.</p></div>
+          <div class="spec-item"><span class="emoji-big">🚀</span><strong>Оптимизация</strong><p>Знание особенностей ФС помогает ускорить работу с большими данными.</p></div>
+        </div>
       </div>
     </div>
-  </section>
 
-  <!-- УРОВЕНЬ 4 -->
-  <section class="screen" id="s-4">
-    <div class="win">
-      <div class="titlebar"><span>🛠️ Уровень 4 — Взлом сервера</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 4 / 10</div>
-      <h2 class="lvl-title">Сложение в двоичной системе</h2>
+    <div class="card fade-in">
+      <h2>🧪 Проверь себя</h2>
+      <p style="margin-bottom:1.5rem; color:#64748b;">Ответьте на 5 вопросов. После каждого ответа вы увидите пояснение.</p>
+      <div id="quizContainerL1"></div>
+      <div class="progress-bar"><div class="progress-fill" id="quizProgressL1"></div></div>
+      <div class="progress-text" id="quizProgressTextL1">Правильных ответов: 0 из 5</div>
+    </div>
+  </div>
+</section>
 
-      <details class="spoiler" open>
-        <summary>Теория: сложение столбиком</summary>
-        <div class="body">
-          В десятичной системе при сложении столбиком, если сумма разряда 10 или больше,
-          мы пишем младшую цифру, а единицу переносим в следующий разряд. Например, 7 + 5 = 12:
-          пишем 2, переносим 1.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Теория: четыре правила двоичного сложения</summary>
-        <div class="body">
-          В двоичной системе цифр всего две, поэтому «перебор» случается уже при 1 + 1:
-          <br><code>0 + 0 = 0</code>
-          <br><code>1 + 0 = 1</code>
-          <br><code>1 + 1 = 10</code> (пишем 0, переносим 1)
-          <br><code>1 + 1 + 1 = 11</code> (пишем 1, переносим 1)
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: 0101 + 0111 поразрядно</summary>
-        <div class="body">
-          Складываем справа налево:<br>
-          Разряд 0: 1 + 1 = 10 → пишем 0, переносим 1<br>
-          Разряд 1: 0 + 1 + 1(перенос) = 10 → пишем 0, переносим 1<br>
-          Разряд 2: 1 + 1 + 1(перенос) = 11 → пишем 1, переносим 1<br>
-          Разряд 3: 0 + 0 + 1(перенос) = 1 → пишем 1, переноса нет<br>
-          Результат: <b>01100₂</b>. Проверка: 5 + 7 = 12 = 01100₂. Верно!
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: перенос — это как в десятичной</summary>
-        <div class="body">
-          Логика та же, что при сложении в столбик в десятичной системе. Только «десяток»
-          набирается не при сумме 10, а уже при сумме 2.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: сумматор в процессоре</summary>
-        <div class="body">
-          Ровно эти четыре правила («сумматор на один разряд») лежат в основе арифметико-логического
-          устройства процессора: любое сложение чисел, даже огромных, компьютер выполняет,
-          повторяя эту простую операцию разряд за разрядом.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> в двоичном сложении перенос в старший разряд случается уже при сумме 2.</div>
-
-      <div class="task-text">
-        Сложи <b>0101</b> + <b>0111</b>. Перетащи цифры результата (0 или 1) в ячейки справа налево.
+<!-- ============================================================
+     ЛЕКЦИЯ 2 — ВИРУСЫ И АНТИВИРУСЫ
+============================================================ -->
+<section id="lecture2" class="lecture">
+  <div class="hero">
+    <h1>Вирусы и антивирусы</h1>
+    <p>Как работает вредоносное ПО и как защитить систему. Основы кибербезопасности для разработчиков.</p>
+  </div>
+  <div class="container">
+    <div class="card fade-in">
+      <h2>Что такое компьютерный вирус?</h2>
+      <p><span class="accent">Компьютерный вирус</span> — это вредоносная программа, которая способна размножаться, внедряться в другие программы и выполнять несанкционированные действия.</p>
+      <p>Термин появился ещё в 1980-х годах, когда первые вирусы распространялись через дискеты. Сегодня вредоносное ПО — это целая индустрия, и разработчики должны понимать основные принципы защиты.</p>
+      
+      <div class="virus-anim">
+        <div class="virus-dot"></div>
+        <div class="virus-dot"></div>
+        <div class="virus-dot"></div>
+        <div class="virus-dot"></div>
+        <div style="color:#64748b; font-family:Consolas,monospace;">→ атака →</div>
+        <div class="shield">🛡️</div>
       </div>
-      <div class="adder">
-        <div class="line num">0101</div>
-        <div class="line num">+ 0111</div>
-        <div class="line" style="border-top:1px solid #999; padding-top:6px; margin-top:5px;">
-          <div class="result-slots" id="l4-slots"></div>
-        </div>
-      </div>
-      <div class="bit-pool" id="l4-pool"></div>
 
-      <div class="row-btns">
-        <button class="hint-btn" id="l4-hint">🔍 Подсказка (−20 очков)</button>
-        <button class="btn reset" id="l4-reset">↺ Сбросить</button>
+      <h3>Классификация вредоносного ПО</h3>
+      <div class="grid-2">
+        <div class="virus-card"><span class="virus-icon">🦠</span><h4 style="color:#4ade80; margin-bottom:0.4rem;">Вирусы</h4><p>Внедряются в код программ, активируются при запуске заражённого файла.</p></div>
+        <div class="virus-card"><span class="virus-icon">🐛</span><h4 style="color:#4ade80; margin-bottom:0.4rem;">Черви (Worms)</h4><p>Распространяются по сети самостоятельно, без участия человека.</p></div>
+        <div class="virus-card"><span class="virus-icon">🎭</span><h4 style="color:#4ade80; margin-bottom:0.4rem;">Трояны</h4><p>Маскируются под полезные программы, но выполняют вредоносные действия.</p></div>
+        <div class="virus-card"><span class="virus-icon">🔒</span><h4 style="color:#4ade80; margin-bottom:0.4rem;">Ransomware</h4><p>Шифруют файлы и требуют выкуп за расшифровку.</p></div>
+        <div class="virus-card"><span class="virus-icon">🕵️</span><h4 style="color:#4ade80; margin-bottom:0.4rem;">Шпионы (Spyware)</h4><p>Собирают информацию о пользователе без его ведома.</p></div>
+        <div class="virus-card"><span class="virus-icon">📢</span><h4 style="color:#4ade80; margin-bottom:0.4rem;">Adware</h4><p>Показывают навязчивую рекламу, перенаправляют браузер.</p></div>
+        <div class="virus-card"><span class="virus-icon">🔑</span><h4 style="color:#4ade80; margin-bottom:0.4rem;">Кейлоггеры</h4><p>Записывают нажатия клавиш для кражи паролей и данных карт.</p></div>
+        <div class="virus-card"><span class="virus-icon">🌐</span><h4 style="color:#4ade80; margin-bottom:0.4rem;">Ботнеты</h4><p>Заражённые устройства объединяются в сеть для атак (DDoS).</p></div>
       </div>
-      <div class="hint-text" id="l4-hint-text">0101 + 0111 = 01100. Справа налево: 0, 0, 1, 1, 0.</div>
-      <div class="feedback" id="l4-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l4-check">Проверить</button>
-      </div>
+
+      <details class="collapsible-dark">
+        <summary>📖 Подробнее: как вирусы распространяются</summary>
+        <div class="content">
+          <p><strong>1. Электронная почта.</strong> Классический способ — письмо с вложением «Счёт.pdf.exe» или ссылкой на фальшивый сайт. Как только пользователь открывает файл, вирус активируется.</p>
+          <p><strong>2. Съёмные носители.</strong> Через флешки вирусы переходят с компьютера на компьютер. Часто используют файл autorun.inf для автоматического запуска.</p>
+          <p><strong>3. Сетевые черви.</strong> Самостоятельно сканируют сеть, ищут уязвимые компьютеры и заражают их без участия человека. Классический пример — WannaCry (2017), заразивший более 200 000 компьютеров в 150 странах.</p>
+          <p><strong>4. Поддельные обновления.</strong> Всплывающее окно «Обновите браузер» ведёт на сайт, который скачивает вирус вместо обновления.</p>
+          <p><strong>5. Пиратское ПО.</strong> Взломанные программы и «кряки» — один из самых популярных способов распространения троянов и майнеров.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="card fade-in">
+      <h2>Пути заражения и признаки</h2>
+      <div class="grid-2">
+        <div class="feature-box">
+          <h4>📥 Пути заражения</h4>
+          <ul style="margin-top:0.5rem;">
+            <li>📧 Электронная почта — вложения и ссылки</li>
+            <li>💾 Съёмные носители — флешки, диски</li>
+            <li>🌐 Пиратские сайты и торренты</li>
+            <li>📱 Файлы из мессенджеров</li>
+            <li>🔓 Уязвимости в ОС и программах</li>
+          </ul>
+        </div>
+        <div class="feature-box">
+          <h4>⚠️ Признаки заражения</h4>
+          <ul style="margin-top:0.5rem;">
+            <li>Замедление работы системы</li>
+            <li>Неизвестные файлы и процессы</li>
+            <li>Самопроизвольная реклама</li>
+            <li>Блокировка доступа к файлам</li>
+            <li>Высокая нагрузка на ЦП и диск</li>
+          </ul>
+        </div>
       </div>
     </div>
-  </section>
 
-  <!-- УРОВЕНЬ 5 -->
-  <section class="screen" id="s-5">
-    <div class="win">
-      <div class="titlebar"><span>🗄️ Уровень 5 — Главный сейф</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 5 / 10</div>
-      <h2 class="lvl-title">Шестнадцатеричная система</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: зачем ещё одна система</summary>
-        <div class="body">
-          Записывать байты длинными цепочками из 0 и 1 неудобно, поэтому придумали
-          <b>шестнадцатеричную систему</b>: 16 цифр — 0–9 и A–F.
-          Один разряд hex заменяет ровно 4 бита (половину байта): 0000 = 0, 0001 = 1 … 1010 = A, 1011 = B … 1111 = F.
-          Байт из 8 бит превращается всего в 2 hex-цифры.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Теория: таблица перевода 4 бит → hex</summary>
-        <div class="body">
-          <code>0000=0, 0001=1, 0010=2, 0011=3, 0100=4, 0101=5, 0110=6, 0111=7,
-          1000=8, 1001=9, 1010=A, 1011=B, 1100=C, 1101=D, 1110=E, 1111=F</code>.
-          Эту таблицу полезно запомнить или держать под рукой.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: 0010 1010 → hex</summary>
-        <div class="body">
-          Разбиваем байт на две четвёрки: <code>0010</code> и <code>1010</code>.
-          <code>0010 = 2</code>, <code>1010 = A</code>. Ответ: <b>2A₁₆</b>.
-          Проверка: 2·16 + 10 = 32 + 10 = 42. А 00101010₂ = 32 + 8 + 2 = 42. Совпало!
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: hex — это «сжатие» двоичного кода</summary>
-        <div class="body">
-          Шестнадцатеричная запись — это не отдельная система для счёта, а просто удобный способ
-          записать те же самые биты короче. 1 hex-цифра = 4 бита. 2 hex-цифры = 1 байт.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: где встречается hex</summary>
-        <div class="body">
-          Цвет на сайте вроде #FF7A00 — это три байта в hex (красный, зелёный, синий).
-          MAC-адрес сетевой карты, коды ошибок в программах, адреса памяти — везде используется
-          именно шестнадцатеричная запись, потому что она короче двоичной и легче читается человеком.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> разбей байт на две четвёрки битов — переведи каждую четвёрку в hex-цифру по таблице.</div>
-
-      <div class="task-text">
-        Байт <b>0010 1010</b>. Перетащи нужные hex-цифры в две ячейки:
-        сначала для левой четвёрки (0010), потом для правой (1010).
+    <div class="card fade-in">
+      <h2>Антивирусы: как они работают</h2>
+      <p><span class="accent">Антивирус</span> — это программа для обнаружения, блокировки и удаления вредоносного ПО.</p>
+      
+      <h3>Методы обнаружения</h3>
+      <div class="grid-2">
+        <div class="feature-box"><h4>🔍 Сигнатурный анализ</h4><p>Сравнение файлов с базой известных вирусов. Быстро, но не находит новые угрозы.</p></div>
+        <div class="feature-box"><h4>🧠 Эвристический анализ</h4><p>Анализ поведения программы. Может выявить новые вирусы по подозрительным действиям.</p></div>
+        <div class="feature-box"><h4>📦 Песочница (Sandbox)</h4><p>Запуск подозрительных файлов в изолированной среде для наблюдения.</p></div>
+        <div class="feature-box"><h4>☁️ Облачные технологии</h4><p>Проверка файлов через облачные базы данных в реальном времени.</p></div>
       </div>
-      <div class="dz-row" id="l5-pool"></div>
-      <div class="dz-row" id="l5-slots"></div>
 
-      <div class="row-btns">
-        <button class="hint-btn" id="l5-hint">🔍 Подсказка (−25 очков)</button>
-        <button class="btn reset" id="l5-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l5-hint-text">0010 = 2, 1010 = A. Ответ: 2A.</div>
-      <div class="feedback" id="l5-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l5-check">Открыть сейф</button>
-      </div>
+      <details class="collapsible-dark">
+        <summary>🔬 Подробнее: сигнатурный анализ vs эвристика</summary>
+        <div class="content">
+          <p><strong>Сигнатурный анализ</strong> работает так: антивирус имеет базу «отпечатков» (сигнатур) известных вирусов. Когда файл сканируется, его код сравнивается с базой. Если совпадение найдено — файл помечается как опасный.</p>
+          <p><em>Плюсы:</em> очень быстро, почти нет ложных срабатываний.</p>
+          <p><em>Минусы:</em> не может обнаружить новый вирус, которого нет в базе. Именно поэтому вирусы-полиморфы (меняющие свой код при каждом заражении) так опасны для сигнатурного метода.</p>
+          <p><strong>Эвристический анализ</strong> не ищет конкретные сигнатуры, а анализирует поведение: пытается ли программа изменить системные файлы? Отправляет ли данные в интернет? Шифрует ли файлы? Если действия подозрительные — файл блокируется.</p>
+          <p><em>Плюсы:</em> обнаруживает новые, ещё неизвестные угрозы.</p>
+          <p><em>Минусы:</em> возможны ложные срабатывания — например, на легальную программу, которая шифрует файлы (архиватор).</p>
+          <p>Современные антивирусы комбинируют оба метода для максимальной эффективности.</p>
+        </div>
+      </details>
+
+      <h3>Популярные антивирусы</h3>
+      <div class="grid-2">
+        <div class="feature-box"><h4>Kaspersky</h4><p>Комплексная защита, высокая эффективность, родительский контроль.</p></div>
+        <div class="feature-box"><h4>Dr.Web</h4><p>Российский антивирус, известен лечением сложных заражений.</p></div>
+        <div class="feature-box"><h4>ESET NOD32</h4><p>Лёгкий, быстрый, хорошая эвристика, минимальная нагрузка.</p></div>
+        <div class="feature-box"><h4>Windows Defender</h4><p>Встроен в Windows, бесплатный, достаточен для базовой защиты.</p></div>
       </div>
     </div>
-  </section>
 
-  <!-- УРОВЕНЬ 6 -->
-  <section class="screen" id="s-6">
-    <div class="win">
-      <div class="titlebar"><span>🔢 Уровень 6 — Восьмеричный коридор</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 6 / 10</div>
-      <h2 class="lvl-title">Восьмеричная система</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: система с основанием 8</summary>
-        <div class="body">
-          В восьмеричной системе всего 8 цифр: 0, 1, 2, 3, 4, 5, 6, 7. Веса разрядов — степени
-          восьмёрки: 1, 8, 64, 512... Каждый разряд «дороже» правого в 8 раз.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Теория: связь с двоичной — триады</summary>
-        <div class="body">
-          Поскольку 8 = 2³, каждая восьмеричная цифра заменяет ровно 3 бита (триаду).
-          Чтобы перевести двоичное число в восьмеричное, разбей его на тройки битов справа налево
-          и переведи каждую тройку в цифру 0–7.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: 101 110₂ → восьмеричная</summary>
-        <div class="body">
-          Разбиваем справа налево: <code>101</code> и <code>110</code>.
-          <code>101₂ = 5</code>, <code>110₂ = 6</code>. Ответ: <b>56₈</b>.
-          Проверка: 5·8 + 6 = 46. И 101110₂ = 32 + 8 + 4 + 2 = 46. Верно!
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: 3 бита = 1 восьмеричная цифра</summary>
-        <div class="body">
-          Восьмеричная система — это «сжатие» по 3 бита. Она короче двоичной, но длиннее
-          шестнадцатеричной (там 4 бита на цифру). Раньше её часто использовали в программировании.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Частая ошибка: разбивать слева направо</summary>
-        <div class="body">
-          Разбивать на триады нужно обязательно <b>справа налево</b>! Если слева не хватает битов
-          до полной тройки, добавь незначащие нули слева.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: права доступа в Unix</summary>
-        <div class="body">
-          В Linux права на файл записываются как три восьмеричные цифры, например <code>755</code>.
-          Каждая цифра — это права для владельца, группы и остальных: 4 = чтение, 2 = запись, 1 = запуск.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> для перевода в 8-ю систему разбей двоичное число на тройки битов справа налево.</div>
-
-      <div class="task-text">
-        Переведи двоичное число <b>110101</b> в восьмеричную систему.
-        Разбей его на тройки битов справа налево и перетащи две восьмеричные цифры в ячейки.
+    <div class="card fade-in">
+      <h2>Профилактика заражения</h2>
+      <div class="grid-2">
+        <div class="feature-box"><h4>✅ Обновления</h4><p>Регулярно обновляйте ОС и программы. Закрывайте уязвимости.</p></div>
+        <div class="feature-box"><h4>✅ Лицензионное ПО</h4><p>Не используйте пиратские программы — они частый источник вирусов.</p></div>
+        <div class="feature-box"><h4>✅ Осторожность</h4><p>Не открывайте подозрительные вложения и ссылки.</p></div>
+        <div class="feature-box"><h4>✅ Резервные копии</h4><p>Регулярно делайте бэкапы важных данных.</p></div>
+        <div class="feature-box"><h4>✅ Сканирование</h4><p>Проверяйте флешки и загруженные файлы антивирусом.</p></div>
+        <div class="feature-box"><h4>✅ Пароли</h4><p>Сложные пароли и двухфакторная аутентификация.</p></div>
       </div>
-      <div class="dz-row" id="l6-pool"></div>
-      <div class="dz-row" id="l6-slots"></div>
-
-      <div class="row-btns">
-        <button class="hint-btn" id="l6-hint">🔍 Подсказка (−30 очков)</button>
-        <button class="btn reset" id="l6-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l6-hint-text">Разбиваем 110101 на 110 и 101. 110₂ = 6, 101₂ = 5. Ответ: 65₈.</div>
-      <div class="feedback" id="l6-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l6-check">Проверить</button>
-      </div>
-      </div>
+      <p style="margin-top:1rem; color:#4ade80; font-family:Consolas,monospace;">// Совет разработчику: используйте статические анализаторы кода и проверяйте зависимости на уязвимости (npm audit, pip-audit).</p>
     </div>
-  </section>
 
-  <!-- УРОВЕНЬ 7 -->
-  <section class="screen" id="s-7">
-    <div class="win">
-      <div class="titlebar"><span>🔐 Уровень 7 — Шифр для сейфа</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 7 / 10</div>
-      <h2 class="lvl-title">Перевод из 10-й в 16-ю</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: деление на 16 с остатком</summary>
-        <div class="body">
-          Чтобы перевести десятичное число в шестнадцатеричное, делим его на 16 и записываем остатки.
-          Остатки могут быть от 0 до 15. Остатки 10–15 заменяем буквами A–F.
-          Читаем остатки <b>снизу вверх</b>.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: переводим 255</summary>
-        <div class="body">
-          <code>255 ÷ 16 = 15</code>, остаток <b>15 = F</b><br>
-          <code>15 ÷ 16 = 0</code>, остаток <b>15 = F</b><br>
-          Читаем снизу вверх: <b>FF₁₆</b>. Проверка: 15·16 + 15 = 240 + 15 = 255. Верно!
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: остаток 10–15 — это буквы</summary>
-        <div class="body">
-          Главное отличие от деления на 2 — остаток может быть больше 9. Не забывай заменять
-          его на букву: 10 = A, 11 = B, 12 = C, 13 = D, 14 = E, 15 = F.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Частая ошибка: забыть заменить остаток на букву</summary>
-        <div class="body">
-          Если остаток 12, нельзя писать «12» — это две цифры, а разряд hex вмещает только один
-          символ. Правильно: 12 = C.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: 256 = 100₁₆</summary>
-        <div class="body">
-          Число 256 в шестнадцатеричной системе — это 100₁₆. Красиво! А 65536 (2¹⁶) = 10000₁₆.
-          Такие «круглые» числа в hex встречаются при работе с памятью и цветом.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> делим на 16 до нуля, остатки 10–15 заменяем на A–F, читаем снизу вверх.</div>
-
-      <div class="task-text">
-        Переведи число <b>200</b> в шестнадцатеричную систему. Перетащи две hex-цифры
-        в ячейки: левая — старший разряд, правая — младший.
-      </div>
-      <div class="dz-row" id="l7-pool"></div>
-      <div class="dz-row" id="l7-slots"></div>
-
-      <div class="row-btns">
-        <button class="hint-btn" id="l7-hint">🔍 Подсказка (−35 очков)</button>
-        <button class="btn reset" id="l7-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l7-hint-text">200 ÷ 16 = 12 (остаток 8), 12 ÷ 16 = 0 (остаток 12 = C). Ответ: C8.</div>
-      <div class="feedback" id="l7-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l7-check">Проверить</button>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- УРОВЕНЬ 8 -->
-  <section class="screen" id="s-8">
-    <div class="win">
-      <div class="titlebar"><span>➕ Уровень 8 — Hex-арифметика</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 8 / 10</div>
-      <h2 class="lvl-title">Сложение в шестнадцатеричной системе</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: сложение по тем же правилам</summary>
-        <div class="body">
-          Складываем hex-числа столбиком, как обычные десятичные. Отличие одно: «перебор»
-          наступает при сумме 16, а не 10. Переносим 1 в следующий разряд, когда сумма ≥ 16.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: 2A + 3F</summary>
-        <div class="body">
-          Складываем справа налево: A (10) + F (15) = 25. 25 ≥ 16, значит пишем 25 − 16 = 9,
-          переносим 1.<br>
-          Следующий разряд: 2 + 3 + 1(перенос) = 6.<br>
-          Результат: <b>69₁₆</b>. Проверка: 2A = 42, 3F = 63, 42 + 63 = 105 = 6·16 + 9 = 105. Верно!
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: буквы — это числа</summary>
-        <div class="body">
-          Прежде чем складывать, замени буквы на числа: A = 10, B = 11, ..., F = 15.
-          После сложения, если результат — двузначное число, вычти 16 и запомни перенос.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Частая ошибка: путать 10 и 16</summary>
-        <div class="body">
-          В hex перенос наступает при 16, а не при 10! Если A + 5 = 15, переноса нет (15 < 16).
-          А вот A + 7 = 17 ≥ 16 — перенос есть.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: калькулятор Windows</summary>
-        <div class="body">
-          В калькуляторе Windows есть режим «Программист», где можно переключаться между
-          HEX, DEC, OCT и BIN — и он мгновенно переводит числа между системами.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> в hex-сложении перенос в старший разряд случается при сумме 16.</div>
-
-      <div class="task-text">
-        Сложи <b>1B</b> + <b>2C</b>. Перетащи hex-цифры результата в две ячейки
-        (левая — старший разряд, правая — младший).
-      </div>
-      <div class="dz-row" id="l8-pool"></div>
-      <div class="dz-row" id="l8-slots"></div>
-
-      <div class="row-btns">
-        <button class="hint-btn" id="l8-hint">🔍 Подсказка (−40 очков)</button>
-        <button class="btn reset" id="l8-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l8-hint-text">B(11) + C(12) = 23 → пишем 7, переносим 1. 1 + 2 + 1 = 4. Ответ: 47.</div>
-      <div class="feedback" id="l8-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l8-check">Проверить</button>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- УРОВЕНЬ 9 -->
-  <section class="screen" id="s-9">
-    <div class="win">
-      <div class="titlebar"><span>🔀 Уровень 9 — Мост между системами</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 9 / 10</div>
-      <h2 class="lvl-title">Перевод между 2, 8 и 16</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: триады и тетрады</summary>
-        <div class="body">
-          Мы уже знаем: 1 восьмеричная цифра = 3 бита (триада), 1 hex-цифра = 4 бита (тетрада).
-          Значит, чтобы перевести двоичное число в восьмеричное — разбиваем на тройки,
-          в шестнадцатеричное — на четвёрки. И наоборот: каждая 8-я или 16-я цифра
-          разворачивается в 3 или 4 бита.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: 11010110₂ → 8-я и 16-я</summary>
-        <div class="body">
-          <b>В восьмеричную:</b> разбиваем справа налево на тройки: 11 | 010 | 110.
-          Слева не хватает бита — добавим 0: 011 | 010 | 110 → 3 | 2 | 6 → <b>326₈</b>.<br>
-          <b>В шестнадцатеричную:</b> разбиваем на четвёрки: 1101 | 0110 → D | 6 → <b>D6₁₆</b>.<br>
-          Проверка: 11010110₂ = 128 + 64 + 16 + 4 + 2 = 214. 326₈ = 3·64 + 2·8 + 6 = 214. D6₁₆ = 13·16 + 6 = 214. Всё сходится!
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: перевод через двоичную</summary>
-        <div class="body">
-          Самый простой способ перевести из 8-й в 16-ю (или наоборот) — сначала перевести в двоичную,
-          а потом разбить на нужные группы битов. Это всегда работает.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Частая ошибка: не добавить нули слева</summary>
-        <div class="body">
-          Если при разбивке на группы слева не хватает битов, обязательно добавь незначащие нули
-          слева до полной группы. Без этого получится неверный результат.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: hex и oct в программировании</summary>
-        <div class="body">
-          В языках программирования числа в hex записывают с префиксом <code>0x</code> (например, 0xFF = 255),
-          а в восьмеричной — с <code>0</code> (например, 0755). Это наследие ранних языков, где нужно было
-          различать системы записи.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> 2 → 8: разбей на тройки; 2 → 16: разбей на четвёрки. Слева дополни нулями при необходимости.</div>
-
-      <div class="task-text">
-        Переведи <b>10110111₂</b> в восьмеричную систему.
-        Разбей число на тройки битов справа налево (слева дополни нулями) и перетащи
-        три восьмеричные цифры в ячейки.
-      </div>
-      <div class="dz-row" id="l9-pool"></div>
-      <div class="dz-row" id="l9-slots"></div>
-
-      <div class="row-btns">
-        <button class="hint-btn" id="l9-hint">🔍 Подсказка (−45 очков)</button>
-        <button class="btn reset" id="l9-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l9-hint-text">Дополняем слева: 010 | 110 | 111. 010₂ = 2, 110₂ = 6, 111₂ = 7. Ответ: 267₈.</div>
-      <div class="feedback" id="l9-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l9-check">Проверить</button>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- УРОВЕНЬ 10 -->
-  <section class="screen" id="s-10">
-    <div class="win">
-      <div class="titlebar"><span>💬 Уровень 10 — Финальный шифр</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-      <div class="lvl-tag">УРОВЕНЬ 10 / 10</div>
-      <h2 class="lvl-title">Кодирование текста: ASCII и Unicode</h2>
-
-      <details class="spoiler" open>
-        <summary>Теория: как компьютер хранит буквы</summary>
-        <div class="body">
-          Компьютер не умеет хранить буквы — только числа. Чтобы сохранить текст, каждой букве,
-          цифре и знаку препинания присвоили свой номер. Самая известная таблица — <b>ASCII</b>.
-          В ней, например, заглавная <code>A</code> — это 65, строчная <code>a</code> — 97,
-          цифра <code>0</code> — 48, пробел — 32.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Теория: от ASCII к Unicode</summary>
-        <div class="body">
-          ASCII вмещает только 128 символов — хватает для латиницы и знаков, но не для кириллицы,
-          иероглифов и эмодзи. Поэтому придумали <b>Unicode</b> — таблицу, где каждому символу
-          любого языка мира присвоен свой номер. Русская <code>А</code> в Unicode — 1040,
-          а <code>Я</code> — 1071. В компьютере эти номера всё равно хранятся в двоичном виде.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Пример: кодируем букву Z</summary>
-        <div class="body">
-          Номер <code>Z</code> в ASCII = 90. Переведём 90 в двоичную:<br>
-          <code>90 ÷ 2 = 45</code>, остаток <b>0</b><br>
-          <code>45 ÷ 2 = 22</code>, остаток <b>1</b><br>
-          <code>22 ÷ 2 = 11</code>, остаток <b>0</b><br>
-          <code>11 ÷ 2 = 5</code>, остаток <b>1</b><br>
-          <code>5 ÷ 2 = 2</code>, остаток <b>1</b><br>
-          <code>2 ÷ 2 = 1</code>, остаток <b>0</b><br>
-          <code>1 ÷ 2 = 0</code>, остаток <b>1</b><br>
-          Читаем снизу вверх: <b>1011010₂</b>. Проверка: 64 + 16 + 8 + 2 = 90. Верно!
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Ключевая идея: текст — это числа</summary>
-        <div class="body">
-          Любой текст в компьютере — это последовательность чисел (кодов символов), записанных
-          в двоичном виде. Зная таблицу кодировки, можно расшифровать сообщение.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Частая ошибка: путать коды A и a</summary>
-        <div class="body">
-          Заглавные и строчные буквы — это разные символы с разными кодами.
-          <code>A</code> = 65, <code>a</code> = 97. Разница ровно 32.
-        </div>
-      </details>
-
-      <details class="spoiler">
-        <summary>Интересный факт: в одном байте — целое слово</summary>
-        <div class="body">
-          Байт может хранить число от 0 до 255, а значит — любой символ ASCII.
-          Именно поэтому старые текстовые файлы занимали ровно 1 байт на символ.
-          Современные кодировки вроде UTF-8 тратят на русские буквы 2 байта, а на эмодзи — до 4.
-        </div>
-      </details>
-
-      <div class="conclusion"><b>Вывод:</b> текст кодируется числами, числа хранятся в двоичном виде. Знаешь код символа — знаешь его двоичную запись.</div>
-
-      <div class="task-text">
-        Расшифруй двоичный код <b>1000001</b>. Это номер символа в таблице ASCII.
-        Найди этот номер и выбери соответствующую букву.
-      </div>
-      <div class="dz-row" id="l10-pool"></div>
-      <div class="dz-row" id="l10-slots"></div>
-
-      <div class="row-btns">
-        <button class="hint-btn" id="l10-hint">🔍 Подсказка (−50 очков)</button>
-        <button class="btn reset" id="l10-reset">↺ Сбросить</button>
-      </div>
-      <div class="hint-text" id="l10-hint-text">1000001₂ = 64 + 1 = 65. В ASCII код 65 — это буква A.</div>
-      <div class="feedback" id="l10-fb"></div>
-      <div class="row-btns">
-        <button class="btn primary" id="l10-check">Завершить взлом</button>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ФИНАЛ -->
-  <section class="screen" id="s-final">
-    <div class="win cert" id="certWindow">
-      <div class="titlebar"><span>🏆 Доступ разрешён.exe</span><div class="wbtns"><span>_</span><span>□</span><span>×</span></div></div>
-      <div class="winbody">
-        <div class="stamp">🏆</div>
-        <div class="lvl-tag">ДОСТУП РАЗРЕШЁН</div>
-        <h2>Станция взломана!</h2>
-        <p style="color:#5a4400;">Позывной <b id="certName" style="color:#3a2a00;"></b> прошёл все десять уровней защиты.</p>
-        <p style="margin:16px 0 5px;">Итоговый счёт: <b id="certScore" style="color:var(--xp-accent2); font-size:1.4em;"></b></p>
-        <div id="rankBadge" class="rank-badge rank-novice">Новичок с потенциалом</div>
-        <div class="code" id="certCode"></div>
-        <canvas id="certCanvas" width="900" height="600"></canvas>
-        <img class="cert-preview" id="certPreview" alt="Сертификат">
-        <div class="bonus-hint" id="bonusHint">— бонусный уровень —</div>
-        <div class="maze-wrap" id="mazeWrap">
-          <canvas id="mazeCanvas" width="480" height="480"></canvas>
-          <div class="maze-controls">Управление: стрелки / WASD / свайпы</div>
-          <div class="maze-dpad" id="mazeDpad">
-            <button class="dpad-up" data-dir="up">▲</button>
-            <button class="dpad-left" data-dir="left">◀</button>
-            <button class="dpad-down" data-dir="down">▼</button>
-            <button class="dpad-right" data-dir="right">▶</button>
+    <!-- ======= ИНТЕРАКТИВЫ (в конце лекции) ======= -->
+    
+    <div class="card fade-in">
+      <h2>📦 Раскидай файлы по зонам</h2>
+      <p>Перетащи каждый файл в нужную зону: «Безопасно» или «Подозрительно». Опирайся на расширение, имя и контекст. На телефоне — тапни файл, потом зону.</p>
+      
+      <div class="dnd-wrap" id="dndWrapL2">
+        <div class="dnd-pool" id="dndPoolL2"></div>
+        <div class="dnd-zones">
+          <div class="dnd-zone safe" data-zone="safe" id="zoneSafeL2">
+            <div class="dnd-zone-title">✅ Безопасно <span class="dnd-count" id="countSafeL2">0</span></div>
           </div>
-          <div class="maze-win" id="mazeWin">
-            <h3>🏁 Лабиринт пройден!</h3>
-            <p style="font-weight:bold; font-size:1.1em;">Отправь этот скриншот преподавателю и тебе поставят дополнительную оценку</p>
-            <p style="font-size:0.9em; opacity:0.85;">Сделай скриншот своего экрана: <b>PrtSc</b> или <b>Win + Shift + S</b> (Windows), <b>Cmd + Shift + 4</b> (macOS).</p>
+          <div class="dnd-zone danger" data-zone="danger" id="zoneDangerL2">
+            <div class="dnd-zone-title">⚠️ Подозрительно <span class="dnd-count" id="countDangerL2">0</span></div>
           </div>
         </div>
+        <div class="dnd-feedback" id="dndFeedbackL2">Перетащи первый файл, чтобы начать.</div>
+        <button class="dnd-reset" id="dndResetL2">↻ Начать заново</button>
       </div>
     </div>
-    <div class="row-btns" style="justify-content:center;">
-      <button class="btn primary" id="downloadCertBtn">💾 Скачать сертификат (PNG)</button>
-      <button class="btn secondary" id="restartBtn">Пройти заново</button>
+
+    <div class="card fade-in">
+      <h2>🛡️ Что делать? Тренажёр решений</h2>
+      <p>Тебе предложат ситуацию — выбери правильное действие.</p>
+      
+      <div class="av-game" id="avGameL2">
+        <div class="av-progress-info">
+          <span id="avProgressL2">Ситуация 1 из 5</span>
+          <span id="avScoreL2">Правильно: 0</span>
+        </div>
+        <div class="av-situation">
+          <div class="av-situation-label" id="avLabelL2">Ситуация</div>
+          <div class="av-situation-text" id="avTextL2"></div>
+        </div>
+        <div class="av-actions" id="avActionsL2"></div>
+        <div class="av-feedback" id="avFeedbackL2" style="display:none;"></div>
+        <button class="av-next" id="avNextL2" style="display:none;">Дальше →</button>
+      </div>
     </div>
-  </section>
 
-  <footer class="note">Прогресс сохраняется автоматически в этом браузере — можно закрыть вкладку и вернуться позже.</footer>
-</div>
+    <div class="card fade-in">
+      <h2>✅ Проверь утверждения</h2>
+      <p>Прочитай каждое утверждение и реши, верно оно или нет.</p>
+      
+      <div id="tfContainerL2"></div>
+      <div class="tf-score" id="tfScoreL2">Правильных ответов: 0 из 0</div>
+    </div>
 
-<div class="taskbar">
-  <div class="start-btn" id="startBtnTask">⊞ Пуск</div>
-  <div class="task-current" id="taskCurrent">Код тайного шифра</div>
-  <button class="task-sound" id="soundToggle">🔊</button>
-  <div class="task-clock" id="taskClock">00:00</div>
-</div>
+  </div>
+</section>
 
-<div class="start-menu" id="startMenu">
-  <div class="sm-header">Станция «Горизонт-9»</div>
-  <button class="sm-item" id="smAbout">📄 О программе</button>
-  <button class="sm-item" id="smSecret">🔮 Секрет</button>
-  <div class="sm-sep"></div>
-  <button class="sm-item" id="smClose">✖ Закрыть</button>
-</div>
+<footer>
+  Информатика 15 октября 2026
+</footer>
 
-<div class="bsod" id="bsod">
-  <div class="bsod-h">SYSTEM ERROR</div>
-  <p>A problem has been detected and Windows has been shut down to prevent damage to your computer.</p>
-  <p>HEX_NOT_FOUND_IN_BINARY_SYSTEM</p>
-  <p>If this is the first time you've seen this Stop error screen, restart your computer. If this screen appears again, follow these steps:</p>
-  <p>Check to make sure any new hardware or software is properly installed.</p>
-  <p class="blink">_</p>
-</div>
-
-<div class="eye" id="eye">👁️</div>
-<div class="speedrun-badge" id="speedrunBadge"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
-(function(){
-  "use strict";
-  var LS_KEY = "hexquest_state_v5";
-  var LEVELS = ["onboard","1","2","3","4","5","6","7","8","9","10","final"];
-  var LEVEL_NAMES = {
-    onboard:"Вход в систему",
-    "1":"Уровень 1 — Тумблеры",
-    "2":"Уровень 2 — Дешифровка",
-    "3":"Уровень 3 — Собери шифр",
-    "4":"Уровень 4 — Взлом сервера",
-    "5":"Уровень 5 — Главный сейф",
-    "6":"Уровень 6 — Восьмеричный коридор",
-    "7":"Уровень 7 — Шифр для сейфа",
-    "8":"Уровень 8 — Hex-арифметика",
-    "9":"Уровень 9 — Мост между системами",
-    "10":"Уровень 10 — Финальный шифр",
-    final:"Станция взломана"
+const tabs = document.querySelectorAll('.tab-btn');
+const lectures = document.querySelectorAll('.lecture');
+const burgerBtn = document.getElementById('burgerBtn');
+const lectureTabs = document.getElementById('lectureTabs');
+
+burgerBtn.addEventListener('click', () => {
+  burgerBtn.classList.toggle('open');
+  lectureTabs.classList.toggle('open');
+});
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.target;
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    lectures.forEach(l => l.classList.remove('active'));
+    document.getElementById(target).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    burgerBtn.classList.remove('open');
+    lectureTabs.classList.remove('open');
+    setTimeout(() => {
+      document.querySelectorAll(`#${target} .fade-in`).forEach(el => {
+        el.classList.remove('visible');
+        void el.offsetWidth;
+        el.classList.add('visible');
+      });
+    }, 50);
+  });
+});
+
+/* ============================================================
+   ЛЕКЦИЯ 1
+============================================================ */
+(function initLecture1() {
+  const treeData = {
+    name: 'C:', type: 'folder', children: [
+      { name: 'Users', type: 'folder', children: [
+        { name: 'Student', type: 'folder', children: [
+          { name: 'Documents', type: 'folder', children: [
+            { name: 'project', type: 'folder', children: [
+              { name: 'main.py', type: 'file' },
+              { name: 'utils.py', type: 'file' },
+              { name: 'config.json', type: 'file' }
+            ]},
+            { name: 'report.docx', type: 'file' }
+          ]},
+          { name: 'Desktop', type: 'folder', children: [
+            { name: 'readme.txt', type: 'file' }
+          ]},
+          { name: 'Downloads', type: 'folder', children: [] }
+        ]}
+      ]},
+      { name: 'Program Files', type: 'folder', children: [
+        { name: 'Python312', type: 'folder', children: [
+          { name: 'python.exe', type: 'file' },
+          { name: 'Lib', type: 'folder', children: [] }
+        ]}
+      ]},
+      { name: 'Windows', type: 'folder', children: [
+        { name: 'System32', type: 'folder', children: [] }
+      ]}
+    ]
   };
-  var state = load() || {nick:"", avatar:"", score:0, level:"onboard"};
 
-  function load(){ try{ var raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } }
-  function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
-
-  function showScreen(id){
-    document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("active"); });
-    var el = document.getElementById("s-"+id);
-    if(el) el.classList.add("active");
-    state.level = id;
-    save();
-    updateTopbar();
-    window.scrollTo({top:0, behavior:"smooth"});
-    var wb = el ? el.querySelector(".winbody") : null;
-    if(wb) wb.scrollTop = 0;
-  }
-
-  function updateTopbar(){
-    var top = document.getElementById("topbar");
-    document.getElementById("taskCurrent").textContent = LEVEL_NAMES[state.level] || "Код тайного шифра";
-    if(state.level === "onboard"){ top.style.display="none"; return; }
-    top.style.display="block";
-    document.getElementById("whoTag").textContent = (state.avatar||"🛰️") + " " + (state.nick||"Хакер");
-    document.getElementById("scoreTag").textContent = state.score;
-    var idx = LEVELS.indexOf(state.level);
-    if(idx < 0) idx = 0;
-    var pct = Math.max(0, Math.min(100, (idx / (LEVELS.length-1)) * 100));
-    document.getElementById("progFill").style.width = pct + "%";
-  }
-
-  function addScore(n){ state.score = Math.max(0, state.score + n); save(); updateTopbar(); }
-
-  function tickClock(){
-    var d = new Date();
-    var h = (""+d.getHours()).padStart(2,"0"), m = (""+d.getMinutes()).padStart(2,"0");
-    document.getElementById("taskClock").textContent = h+":"+m;
-  }
-  tickClock(); setInterval(tickClock, 15000);
-
-  var soundOn = true;
-  var actx = null;
-  function ctx(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
-  function tone(freq, start, dur, type, vol){
-    var c = ctx(); if(!c || !soundOn) return;
-    var osc = c.createOscillator(), gain = c.createGain();
-    osc.type = type || "square"; osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0, c.currentTime + start);
-    gain.gain.linearRampToValueAtTime(vol||0.12, c.currentTime + start + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + start + dur);
-    osc.connect(gain); gain.connect(c.destination);
-    osc.start(c.currentTime + start); osc.stop(c.currentTime + start + dur + 0.02);
-  }
-  function sndClick(){ tone(720, 0, 0.05, "square", 0.08); }
-  function sndOk(){ tone(523,0,0.12,"triangle",0.14); tone(659,0.1,0.12,"triangle",0.14); tone(784,0.2,0.2,"triangle",0.16); }
-  function sndBad(){ tone(180,0,0.16,"sawtooth",0.12); tone(140,0.12,0.22,"sawtooth",0.12); }
-  function sndFanfare(){
-    [523,659,784,1046].forEach(function(f,i){ tone(f, i*0.14, 0.22, "triangle", 0.15); });
-    tone(1318, 0.56, 0.4, "triangle", 0.16);
-  }
-  function sndStep(){ tone(880, 0, 0.04, "square", 0.06); }
-  function sndWin(){ [659,784,988,1318].forEach(function(f,i){ tone(f, i*0.1, 0.18, "triangle", 0.16); }); }
-  function sndDisco(){
-    var mel = [392,523,659,523,392,523,659,784,659,523,392,330,392,523,659,784];
-    mel.forEach(function(f,i){ tone(f, i*0.13, 0.13, "square", 0.13); });
-  }
-
-  var soundBtn = document.getElementById("soundToggle");
-  var soundClickTimer = null;
-  soundBtn.addEventListener("click", function(){
-    if(soundClickTimer){ 
-      clearTimeout(soundClickTimer); soundClickTimer = null;
-      sndDisco();
-      return;
+  const container = document.getElementById('fsTreeL1');
+  if (container) {
+    function getFileIcon(filename) {
+      const ext = filename.split('.').pop().toLowerCase();
+      const icons = { 'py':'🐍','js':'📜','json':'📋','txt':'📄','docx':'📝','exe':'⚙️','pdf':'📕','png':'🖼️','jpg':'🖼️','html':'🌐','css':'🎨' };
+      return icons[ext] || '📄';
     }
-    soundClickTimer = setTimeout(function(){
-      soundClickTimer = null;
-      soundOn = !soundOn;
-      soundBtn.textContent = soundOn ? "🔊" : "🔇";
-      if(soundOn) tone(600,0,0.05,"square",0.08);
-    }, 260);
-  });
-
-  function makeDraggable(chip, onDrop){
-    chip.style.touchAction = "none";
-    chip.addEventListener("pointerdown", function(e){
-      if(chip.dataset.used === "1") return;
-      e.preventDefault();
-      var startX = e.clientX, startY = e.clientY;
-      var rect = chip.getBoundingClientRect();
-      var clone = chip.cloneNode(true);
-      clone.style.position="fixed"; clone.style.left=rect.left+"px"; clone.style.top=rect.top+"px";
-      clone.style.width=rect.width+"px"; clone.style.zIndex=999; clone.style.pointerEvents="none";
-      clone.style.boxShadow="2px 2px 8px rgba(0,0,0,.5)";
-      document.body.appendChild(clone);
-      chip.classList.add("ghost-dragging");
-
-      function move(ev){
-        var dx = ev.clientX - startX, dy = ev.clientY - startY;
-        clone.style.transform = "translate("+dx+"px,"+dy+"px)";
+    function renderTree(node, parent) {
+      if (node.type === 'folder') {
+        const nodeDiv = document.createElement('div');
+        nodeDiv.className = 'fs-node';
+        nodeDiv.innerHTML = `<span class="folder-icon">📁</span><span>${node.name}</span><span class="toggle-arrow">▶</span>`;
+        const childrenDiv = document.createElement('div');
+        childrenDiv.className = 'fs-children';
+        if (node.children && node.children.length > 0) {
+          node.children.forEach(child => renderTree(child, childrenDiv));
+        } else {
+          const emptyMsg = document.createElement('div');
+          emptyMsg.className = 'fs-node';
+          emptyMsg.style.opacity = '0.5';
+          emptyMsg.style.fontStyle = 'italic';
+          emptyMsg.textContent = '— пусто —';
+          childrenDiv.appendChild(emptyMsg);
+        }
+        nodeDiv.addEventListener('click', (e) => {
+          e.stopPropagation();
+          nodeDiv.classList.toggle('open');
+          childrenDiv.classList.toggle('open');
+          const arr = nodeDiv.querySelector('.toggle-arrow');
+          arr.textContent = childrenDiv.classList.contains('open') ? '▼' : '▶';
+        });
+        parent.appendChild(nodeDiv);
+        parent.appendChild(childrenDiv);
+      } else {
+        const fileDiv = document.createElement('div');
+        fileDiv.className = 'fs-node';
+        fileDiv.style.cursor = 'default';
+        fileDiv.innerHTML = `<span class="file-icon">${getFileIcon(node.name)}</span><span style="color:#cbd5e1">${node.name}</span>`;
+        parent.appendChild(fileDiv);
       }
-      function up(ev){
-        document.removeEventListener("pointermove", move);
-        document.removeEventListener("pointerup", up);
-        clone.style.display="none";
-        var target = document.elementFromPoint(ev.clientX, ev.clientY);
-        clone.remove();
-        chip.classList.remove("ghost-dragging");
-        var dz = target ? target.closest(".dz,.weight-slot,.rem-slot,.res-slot") : null;
-        if(dz && !dz.classList.contains("filled")){
-          onDrop(chip, dz);
-          if(chip.dataset.used === "1") sndClick();
-        }
+    }
+    const rootDiv = document.createElement('div');
+    rootDiv.className = 'fs-node open';
+    rootDiv.innerHTML = '<span class="folder-icon">💽</span><span>C:</span><span class="toggle-arrow">▼</span>';
+    const rootChildren = document.createElement('div');
+    rootChildren.className = 'fs-children open';
+    treeData.children.forEach(child => renderTree(child, rootChildren));
+    rootDiv.addEventListener('click', (e) => {
+      e.stopPropagation();
+      rootDiv.classList.toggle('open');
+      rootChildren.classList.toggle('open');
+      const arr = rootDiv.querySelector('.toggle-arrow');
+      arr.textContent = rootChildren.classList.contains('open') ? '▼' : '▶';
+    });
+    container.appendChild(rootDiv);
+    container.appendChild(rootChildren);
+
+    document.getElementById('expandAllL1').addEventListener('click', () => {
+      container.querySelectorAll('.fs-children').forEach(el => el.classList.add('open'));
+      container.querySelectorAll('.fs-node').forEach(el => {
+        const arr = el.querySelector('.toggle-arrow');
+        if (arr) { el.classList.add('open'); arr.textContent = '▼'; }
+      });
+    });
+    document.getElementById('collapseAllL1').addEventListener('click', () => {
+      container.querySelectorAll('.fs-children').forEach(el => el.classList.remove('open'));
+      container.querySelectorAll('.fs-node').forEach(el => {
+        const arr = el.querySelector('.toggle-arrow');
+        if (arr) { el.classList.remove('open'); arr.textContent = '▶'; }
+      });
+    });
+  }
+
+  /* --- КОНСТРУКТОР ПУТИ (без подсказки) --- */
+  (function initPathBuilder() {
+    const tasks = [
+      {
+        description: 'Файл <strong>main.py</strong> находится на диске <strong>C:</strong>. Он лежит в папке <strong>project</strong>, которая вложена в папку <strong>Documents</strong>. Папка Documents находится в папке пользователя <strong>Student</strong>, а та — в папке <strong>Users</strong>. Собери полный Windows-путь к файлу.',
+        parts: ['C:', 'Users', 'Student', 'Documents', 'project', 'main.py'],
+        sep: '\\'
+      },
+      {
+        description: 'Файл <strong>main.py</strong> лежит в папке <strong>project</strong>, которая находится в домашней папке <strong>student</strong>. Папка student вложена в папку <strong>home</strong>, а та — в корень системы. Собери полный Linux-путь.',
+        parts: ['/', 'home', 'student', 'project', 'main.py'],
+        sep: '/'
+      },
+      {
+        description: 'Файл <strong>save01.dat</strong> — это сохранение игры. Оно находится в папке <strong>Saves</strong>, которая вложена в папку <strong>Games</strong> на диске <strong>D:</strong>. Собери путь к файлу.',
+        parts: ['D:', 'Games', 'Saves', 'save01.dat'],
+        sep: '\\'
+      },
+      {
+        description: 'Файл <strong>config.json</strong> лежит в папке <strong>settings</strong>, которая находится в папке <strong>app</strong>. Папка app вложена в корень диска <strong>C:</strong>. Собери путь.',
+        parts: ['C:', 'app', 'settings', 'config.json'],
+        sep: '\\'
       }
-      document.addEventListener("pointermove", move);
-      document.addEventListener("pointerup", up);
-    });
-  }
+    ];
+    
+    const targetEl = document.getElementById('pathTargetL1');
+    const slotsEl = document.getElementById('pathSlotsL1');
+    const optionsEl = document.getElementById('pathOptionsL1');
+    const feedbackEl = document.getElementById('pathFeedbackL1');
+    const resetBtn = document.getElementById('pathResetL1');
+    if (!targetEl) return;
 
-  var nickInput = document.getElementById("nickInput");
-  var startBtn = document.getElementById("startBtn");
-  nickInput.value = state.nick || "";
-  function checkStart(){ startBtn.disabled = !(nickInput.value.trim() && state.avatar); }
-  nickInput.addEventListener("input", function(){ state.nick = nickInput.value.trim(); checkStart(); });
-  document.querySelectorAll("#avatarPick button").forEach(function(b){
-    if(b.dataset.a === state.avatar) b.classList.add("picked");
-    b.addEventListener("click", function(){
-      document.querySelectorAll("#avatarPick button").forEach(function(x){x.classList.remove("picked");});
-      b.classList.add("picked"); state.avatar = b.dataset.a; checkStart();
-    });
-  });
-  startBtn.addEventListener("click", function(){ save(); showScreen("1"); trackSpeedrunStart(); });
+    let currentTask = 0;
+    let chosen = [];
+    let available = [];
 
-  function feedback(id, ok, msg){
-    var el = document.getElementById(id);
-    el.className = "feedback show " + (ok?"ok":"bad");
-    el.textContent = msg;
-  }
-  function clearFeedback(id){ var el = document.getElementById(id); el.className="feedback"; el.textContent=""; }
-  function hintBtn(id, textId, cost){
-    var btn = document.getElementById(id);
-    if(!btn) return;
-    btn.addEventListener("click", function(){
-      document.getElementById(textId).classList.add("show");
-      btn.disabled = true;
-      addScore(-cost);
-    });
-  }
-  function resetHint(id, textId){
-    var el = document.getElementById(textId);
-    if(el) el.classList.remove("show");
-    var btn = document.getElementById(id); if(btn) btn.disabled = false;
-  }
-  function award(level, pointsIfNoHint){
-    var hintEl = document.getElementById("l"+level+"-hint-text");
-    var hintShown = hintEl && hintEl.classList.contains("show");
-    addScore(hintShown ? Math.round(pointsIfNoHint/2) : pointsIfNoHint);
-  }
-
-  function checkHitchhiker(val, feedbackId){
-    if(val === "42"){
-      feedback(feedbackId, false, "Ответ на главный вопрос жизни, Вселенной и всего такого. Но замок требует другое число. 😉");
-      sndBad();
-      return true;
-    }
-    return false;
-  }
-
-  var speedrunStartTime = 0;
-  var speedrunDone = false;
-  function trackSpeedrunStart(){ speedrunStartTime = Date.now(); speedrunDone = false; }
-  function checkSpeedrun(){
-    if(speedrunDone) return;
-    if(speedrunStartTime && Date.now() - speedrunStartTime < 30000){
-      speedrunDone = true;
-      var b = document.getElementById("speedrunBadge");
-      b.classList.add("show");
-      sndFanfare();
-      addScore(5);
-      setTimeout(function(){ b.classList.remove("show"); }, 2200);
-    }
-  }
-
-  var l3WrongStreak = 0;
-  function triggerBSOD(){
-    var b = document.getElementById("bsod");
-    b.classList.add("show");
-    setTimeout(function(){ b.classList.remove("show"); l3WrongStreak = 0; }, 2200);
-  }
-
-  var idleTimer = null;
-  var eyeEl = document.getElementById("eye");
-  function resetIdle(){
-    clearTimeout(idleTimer);
-    eyeEl.classList.remove("show");
-    idleTimer = setTimeout(function(){
-      eyeEl.classList.add("show");
-      setTimeout(function(){ eyeEl.classList.remove("show"); }, 3500);
-    }, 180000);
-  }
-  ["pointerdown","keydown","touchstart","wheel"].forEach(function(ev){
-    document.addEventListener(ev, resetIdle, {passive:true});
-  });
-  resetIdle();
-
-  var startMenu = document.getElementById("startMenu");
-  document.getElementById("startBtnTask").addEventListener("click", function(e){
-    e.stopPropagation();
-    startMenu.classList.toggle("open");
-  });
-  document.addEventListener("click", function(e){
-    if(!startMenu.contains(e.target)) startMenu.classList.remove("open");
-  });
-  document.getElementById("smClose").addEventListener("click", function(){ startMenu.classList.remove("open"); });
-  document.getElementById("smAbout").addEventListener("click", function(){
-    startMenu.classList.remove("open");
-    alert("Станция «Горизонт-9»\nКвест по системам счисления\nОЗУ: 640 КБ (хватит каждому)\nРазработчик: неизвестный хакер");
-  });
-  document.getElementById("smSecret").addEventListener("click", function(){
-    startMenu.classList.remove("open");
-    triggerKonami();
-  });
-
-  var konami = [38,38,40,40,37,39,37,39,66,65], kpos = 0;
-  var konamiTriggered = false;
-  document.addEventListener("keydown", function(e){
-    if(e.keyCode === konami[kpos]){
-      kpos++;
-      if(kpos === konami.length){
-        kpos = 0;
-        triggerKonami();
-      }
-    } else { kpos = 0; }
-  });
-  function triggerKonami(){
-    if(konamiTriggered) return;
-    konamiTriggered = true;
-    sndFanfare();
-    addScore(50);
-    document.body.style.transition = "filter 0.4s";
-    document.body.style.filter = "hue-rotate(0deg)";
-    var start = Date.now();
-    var iv = setInterval(function(){
-      var t = (Date.now() - start) / 1000;
-      document.body.style.filter = "hue-rotate(" + (t*180) + "deg)";
-      if(t > 5){ clearInterval(iv); document.body.style.filter = ""; }
-    }, 60);
-    setTimeout(function(){
-      alert("🎉 Награда ветерана: +50 очков!\nТы знаешь код Konami.");
-    }, 600);
-  }
-
-  // УРОВЕНЬ 1
-  var L1_WEIGHTS = [128,64,32,16,8,4,2,1];
-  var l1PlacedWeights, l1On;
-  function initL1(){
-    l1PlacedWeights = {}; l1On = {};
-    var pool = document.getElementById("l1-pool"); pool.innerHTML="";
-    var rack = document.getElementById("l1-rack"); rack.innerHTML="";
-    var shuffled = L1_WEIGHTS.slice().sort(function(){return Math.random()-.5;});
-    shuffled.forEach(function(w){
-      var chip = document.createElement("div");
-      chip.className="chip"; chip.textContent=w; chip.dataset.w=w;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c, dz){
-        if(dz.classList.contains("weight-slot") && !dz.dataset.filled){
-          dz.textContent = c.dataset.w; dz.classList.add("filled"); dz.dataset.filled="1";
-          l1PlacedWeights[dz.dataset.idx] = parseInt(c.dataset.w,10);
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-        }
-      });
-    });
-    L1_WEIGHTS.forEach(function(w, i){
-      var col = document.createElement("div"); col.className="bit-col";
-      var slot = document.createElement("div"); slot.className="weight-slot"; slot.textContent="?"; slot.dataset.idx=i;
-      var tog = document.createElement("div"); tog.className="toggle"; tog.dataset.idx=i;
-      var knob = document.createElement("div"); knob.className="knob"; tog.appendChild(knob);
-      tog.addEventListener("click", function(){
-        l1On[i] = !l1On[i];
-        tog.classList.toggle("on", l1On[i]);
-        sndClick();
-        recalcL1();
-      });
-      col.appendChild(slot); col.appendChild(tog); rack.appendChild(col);
-    });
-    recalcL1();
-  }
-  function recalcL1(){
-    var sum=0;
-    Object.keys(l1On).forEach(function(i){
-      if(l1On[i] && l1PlacedWeights[i]) sum += l1PlacedWeights[i];
-    });
-    document.getElementById("l1-sum").textContent = sum;
-  }
-  initL1();
-  hintBtn("l1-hint","l1-hint-text",5);
-  document.getElementById("l1-reset").addEventListener("click", function(){
-    initL1(); clearFeedback("l1-fb"); resetHint("l1-hint","l1-hint-text");
-  });
-  document.getElementById("l1-check").addEventListener("click", function(){
-    var allPlaced = Object.keys(l1PlacedWeights).length === 8;
-    if(!allPlaced){ feedback("l1-fb", false, "Сначала расставь все веса по ячейкам."); return; }
-    var sum = parseInt(document.getElementById("l1-sum").textContent,10);
-    if(sum === 13){
-      sndOk();
-      feedback("l1-fb", true, "Замок открыт! 13 = 8 + 4 + 1.");
-      award(1, 20);
-      checkSpeedrun();
-      setTimeout(function(){ showScreen("2"); }, 900);
-    } else {
-      sndBad();
-      feedback("l1-fb", false, "Пока не то. Сумма включённых весов должна быть 13. Можно нажать «Сбросить» и начать заново.");
-    }
-  });
-
-  // УРОВЕНЬ 2
-  var L2_BITS = [0,1,0,0,1,0,0,0];
-  var L2_WEIGHTS = [128,64,32,16,8,4,2,1];
-  function initL2(){
-    var pool = document.getElementById("l2-pool"); pool.innerHTML="";
-    var row = document.getElementById("l2-row"); row.innerHTML="";
-    document.getElementById("l2-answer").value="";
-    var needed = L2_WEIGHTS.filter(function(w,i){return L2_BITS[i]===1;});
-    var extra = [32,16];
-    var chips = needed.concat(extra).sort(function(){return Math.random()-.5;});
-    chips.forEach(function(w){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=w; chip.dataset.w=w;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(!dz.classList.contains("filled")){
-          var idx = parseInt(dz.dataset.idx,10);
-          if(L2_BITS[idx]===1 && parseInt(c.dataset.w,10)===L2_WEIGHTS[idx]){
-            dz.textContent=c.dataset.w; dz.classList.add("filled");
-            c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-          } else {
-            dz.style.borderColor="#c33";
-            setTimeout(function(){dz.style.borderColor="";},400);
-          }
-        }
-      });
-    });
-    L2_BITS.forEach(function(b,i){
-      var dz = document.createElement("div"); dz.className="dz"; dz.dataset.idx=i;
-      dz.textContent = b===1 ? "" : "0";
-      if(b===0) dz.style.opacity=.4;
-      row.appendChild(dz);
-    });
-  }
-  initL2();
-  hintBtn("l2-hint","l2-hint-text",10);
-  document.getElementById("l2-reset").addEventListener("click", function(){
-    initL2(); clearFeedback("l2-fb"); resetHint("l2-hint","l2-hint-text");
-  });
-  document.getElementById("l2-check").addEventListener("click", function(){
-    var val = document.getElementById("l2-answer").value.trim();
-    if(checkHitchhiker(val, "l2-fb")) return;
-    if(val === "72"){
-      sndOk();
-      feedback("l2-fb", true, "Верно! 64 + 8 = 72 — сообщение расшифровано.");
-      award(2, 20);
-      setTimeout(function(){ showScreen("3"); }, 900);
-    } else {
-      sndBad();
-      feedback("l2-fb", false, "Не сходится. Сложи веса тех разрядов, где расставлены цифры, либо нажми «Сбросить».");
-    }
-  });
-
-  // УРОВЕНЬ 3
-  var L3_STEPS = [
-    {q:"19 ÷ 2 = 9", r:1}, {q:"9 ÷ 2 = 4", r:1}, {q:"4 ÷ 2 = 2", r:0}, {q:"2 ÷ 2 = 1", r:0}, {q:"1 ÷ 2 = 0", r:1}
-  ];
-  var l3Values;
-  function initL3(){
-    l3Values = new Array(L3_STEPS.length).fill(null);
-    var pool = document.getElementById("l3-pool"); pool.innerHTML="";
-    var ladder = document.getElementById("l3-ladder"); ladder.innerHTML="";
-    [0,1,0,1,0,1].forEach(function(v){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=v; chip.dataset.v=v;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(!dz.classList.contains("filled")){
-          dz.textContent=c.dataset.v; dz.parentElement.classList.add("filled");
-          var idx=parseInt(dz.dataset.idx,10);
-          l3Values[idx]=parseInt(c.dataset.v,10);
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-          updateL3Result();
-        }
-      });
-    });
-    L3_STEPS.forEach(function(s,i){
-      var rung = document.createElement("div"); rung.className="rung";
-      var eq = document.createElement("div"); eq.className="eq"; eq.textContent=s.q+", остаток:";
-      var slot = document.createElement("div"); slot.className="rem-slot"; slot.dataset.idx=i;
-      rung.appendChild(eq); rung.appendChild(slot); ladder.appendChild(rung);
-    });
-    updateL3Result();
-  }
-  function updateL3Result(){
-    var res = l3Values.slice().reverse().map(function(v){ return v===null? "—" : v; });
-    document.getElementById("l3-result").textContent = res.join(" ");
-  }
-  initL3();
-  hintBtn("l3-hint","l3-hint-text",15);
-  document.getElementById("l3-reset").addEventListener("click", function(){
-    initL3(); clearFeedback("l3-fb"); resetHint("l3-hint","l3-hint-text");
-  });
-  document.getElementById("l3-check").addEventListener("click", function(){
-    if(l3Values.includes(null)){ feedback("l3-fb", false, "Заполни все ступени лестницы."); return; }
-    var code = l3Values.slice().reverse().join("");
-    if(code === "10011"){
-      sndOk();
-      feedback("l3-fb", true, "Точно! 19 в двоичной системе — 10011.");
-      award(3, 20);
-      l3WrongStreak = 0;
-      setTimeout(function(){ showScreen("4"); }, 900);
-    } else {
-      sndBad();
-      feedback("l3-fb", false, "Код не совпадает. Проверь остатки на каждой ступени или нажми «Сбросить».");
-      l3WrongStreak++;
-      if(l3WrongStreak >= 5) triggerBSOD();
-    }
-  });
-
-  // УРОВЕНЬ 4
-  var L4_ANSWER = [0,1,1,0,0];
-  var l4Slots;
-  function initL4(){
-    l4Slots = new Array(5).fill(null);
-    var slotsEl = document.getElementById("l4-slots"); slotsEl.innerHTML="";
-    var pool = document.getElementById("l4-pool"); pool.innerHTML="";
-    for(var i=0;i<5;i++){
-      var s = document.createElement("div"); s.className="res-slot"; s.dataset.idx=i; s.textContent="";
-      slotsEl.appendChild(s);
-    }
-    [0,1,0,1,1,0].forEach(function(v){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=v; chip.dataset.v=v;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(dz.classList.contains("res-slot") && !dz.classList.contains("filled")){
-          dz.textContent=c.dataset.v; dz.classList.add("filled");
-          l4Slots[parseInt(dz.dataset.idx,10)] = parseInt(c.dataset.v,10);
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-        }
-      });
-    });
-  }
-  initL4();
-  hintBtn("l4-hint","l4-hint-text",20);
-  document.getElementById("l4-reset").addEventListener("click", function(){
-    initL4(); clearFeedback("l4-fb"); resetHint("l4-hint","l4-hint-text");
-  });
-  document.getElementById("l4-check").addEventListener("click", function(){
-    if(l4Slots.includes(null)){ feedback("l4-fb", false, "Заполни все пять ячеек результата."); return; }
-    if(l4Slots.join("") === L4_ANSWER.join("")){
-      sndOk();
-      feedback("l4-fb", true, "Верно! 0101 + 0111 = 01100.");
-      award(4, 20);
-      setTimeout(function(){ showScreen("5"); }, 900);
-    } else {
-      sndBad();
-      feedback("l4-fb", false, "Есть ошибка в переносе. Сложи справа налево: 1+1=10 (перенос), или нажми «Сбросить».");
-    }
-  });
-
-  // УРОВЕНЬ 5
-  var L5_ANSWER = ["2","A"];
-  var l5Slots;
-  function initL5(){
-    l5Slots = [null,null];
-    var slotsEl = document.getElementById("l5-slots"); slotsEl.innerHTML="";
-    var pool = document.getElementById("l5-pool"); pool.innerHTML="";
-    ["0010","1010"].forEach(function(bits,i){
-      var dz = document.createElement("div"); dz.className="dz hexcard"; dz.dataset.idx=i;
-      var hint = document.createElement("div"); hint.className="weight-hint"; hint.textContent = bits;
-      dz.appendChild(hint);
-      slotsEl.appendChild(dz);
-    });
-    ["2","A","4","8","F","0"].sort(function(){return Math.random()-.5;}).forEach(function(h){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=h; chip.dataset.h=h;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(dz.classList.contains("hexcard") && !dz.classList.contains("filled")){
-          dz.childNodes[0].textContent = c.dataset.h;
-          dz.classList.add("filled");
-          l5Slots[parseInt(dz.dataset.idx,10)] = c.dataset.h;
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-        }
-      });
-    });
-  }
-  initL5();
-  hintBtn("l5-hint","l5-hint-text",25);
-  document.getElementById("l5-reset").addEventListener("click", function(){
-    initL5(); clearFeedback("l5-fb"); resetHint("l5-hint","l5-hint-text");
-  });
-  document.getElementById("l5-check").addEventListener("click", function(){
-    if(l5Slots.includes(null)){ feedback("l5-fb", false, "Заполни обе ячейки hex-кода."); return; }
-    if(l5Slots.join("") === L5_ANSWER.join("")){
-      sndOk();
-      feedback("l5-fb", true, "Сейф открыт! Байт 00101010 = 2A в hex.");
-      award(5, 20);
-      setTimeout(function(){ showScreen("6"); }, 900);
-    } else {
-      sndBad();
-      feedback("l5-fb", false, "Не совпадает. Переведи каждую четвёрку бит по таблице 0000–1111 → 0–F, или нажми «Сбросить».");
-    }
-  });
-
-  // УРОВЕНЬ 6
-  var L6_ANSWER = ["6","5"];
-  var l6Slots;
-  function initL6(){
-    l6Slots = [null,null];
-    var slotsEl = document.getElementById("l6-slots"); slotsEl.innerHTML="";
-    var pool = document.getElementById("l6-pool"); pool.innerHTML="";
-    ["110","101"].forEach(function(bits,i){
-      var dz = document.createElement("div"); dz.className="dz hexcard"; dz.dataset.idx=i;
-      var hint = document.createElement("div"); hint.className="weight-hint"; hint.textContent = bits;
-      dz.appendChild(hint);
-      slotsEl.appendChild(dz);
-    });
-    ["6","5","3","7","4","0"].sort(function(){return Math.random()-.5;}).forEach(function(h){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=h; chip.dataset.h=h;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(dz.classList.contains("hexcard") && !dz.classList.contains("filled")){
-          dz.childNodes[0].textContent = c.dataset.h;
-          dz.classList.add("filled");
-          l6Slots[parseInt(dz.dataset.idx,10)] = c.dataset.h;
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-        }
-      });
-    });
-  }
-  initL6();
-  hintBtn("l6-hint","l6-hint-text",30);
-  document.getElementById("l6-reset").addEventListener("click", function(){
-    initL6(); clearFeedback("l6-fb"); resetHint("l6-hint","l6-hint-text");
-  });
-  document.getElementById("l6-check").addEventListener("click", function(){
-    if(l6Slots.includes(null)){ feedback("l6-fb", false, "Заполни обе ячейки."); return; }
-    if(l6Slots.join("") === L6_ANSWER.join("")){
-      sndOk();
-      feedback("l6-fb", true, "Верно! 110101₂ = 65₈.");
-      award(6, 20);
-      setTimeout(function(){ showScreen("7"); }, 900);
-    } else {
-      sndBad();
-      feedback("l6-fb", false, "Не совпадает. Разбей на триады справа налево: 110 и 101.");
-    }
-  });
-
-  // УРОВЕНЬ 7
-  var L7_ANSWER = ["C","8"];
-  var l7Slots;
-  function initL7(){
-    l7Slots = [null,null];
-    var slotsEl = document.getElementById("l7-slots"); slotsEl.innerHTML="";
-    var pool = document.getElementById("l7-pool"); pool.innerHTML="";
-    ["старший разряд","младший разряд"].forEach(function(label,i){
-      var dz = document.createElement("div"); dz.className="dz hexcard"; dz.dataset.idx=i;
-      var hint = document.createElement("div"); hint.className="weight-hint"; hint.textContent = label;
-      dz.appendChild(hint);
-      slotsEl.appendChild(dz);
-    });
-    ["C","8","A","F","2","5"].sort(function(){return Math.random()-.5;}).forEach(function(h){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=h; chip.dataset.h=h;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(dz.classList.contains("hexcard") && !dz.classList.contains("filled")){
-          dz.childNodes[0].textContent = c.dataset.h;
-          dz.classList.add("filled");
-          l7Slots[parseInt(dz.dataset.idx,10)] = c.dataset.h;
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-        }
-      });
-    });
-  }
-  initL7();
-  hintBtn("l7-hint","l7-hint-text",35);
-  document.getElementById("l7-reset").addEventListener("click", function(){
-    initL7(); clearFeedback("l7-fb"); resetHint("l7-hint","l7-hint-text");
-  });
-  document.getElementById("l7-check").addEventListener("click", function(){
-    if(l7Slots.includes(null)){ feedback("l7-fb", false, "Заполни обе ячейки."); return; }
-    if(l7Slots.join("") === L7_ANSWER.join("")){
-      sndOk();
-      feedback("l7-fb", true, "Верно! 200 = C8₁₆.");
-      award(7, 20);
-      setTimeout(function(){ showScreen("8"); }, 900);
-    } else {
-      sndBad();
-      feedback("l7-fb", false, "Не совпадает. 200 ÷ 16 = 12 (ост. 8), 12 = C, значит C8.");
-    }
-  });
-
-  // УРОВЕНЬ 8
-  var L8_ANSWER = ["4","7"];
-  var l8Slots;
-  function initL8(){
-    l8Slots = [null,null];
-    var slotsEl = document.getElementById("l8-slots"); slotsEl.innerHTML="";
-    var pool = document.getElementById("l8-pool"); pool.innerHTML="";
-    ["старший разряд","младший разряд"].forEach(function(label,i){
-      var dz = document.createElement("div"); dz.className="dz hexcard"; dz.dataset.idx=i;
-      var hint = document.createElement("div"); hint.className="weight-hint"; hint.textContent = label;
-      dz.appendChild(hint);
-      slotsEl.appendChild(dz);
-    });
-    ["4","7","5","9","A","8"].sort(function(){return Math.random()-.5;}).forEach(function(h){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=h; chip.dataset.h=h;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(dz.classList.contains("hexcard") && !dz.classList.contains("filled")){
-          dz.childNodes[0].textContent = c.dataset.h;
-          dz.classList.add("filled");
-          l8Slots[parseInt(dz.dataset.idx,10)] = c.dataset.h;
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-        }
-      });
-    });
-  }
-  initL8();
-  hintBtn("l8-hint","l8-hint-text",40);
-  document.getElementById("l8-reset").addEventListener("click", function(){
-    initL8(); clearFeedback("l8-fb"); resetHint("l8-hint","l8-hint-text");
-  });
-  document.getElementById("l8-check").addEventListener("click", function(){
-    if(l8Slots.includes(null)){ feedback("l8-fb", false, "Заполни обе ячейки."); return; }
-    if(l8Slots.join("") === L8_ANSWER.join("")){
-      sndOk();
-      feedback("l8-fb", true, "Верно! 1B + 2C = 47₁₆.");
-      award(8, 20);
-      setTimeout(function(){ showScreen("9"); }, 900);
-    } else {
-      sndBad();
-      feedback("l8-fb", false, "Не совпадает. B + C = 23 → 7 и перенос 1; 1 + 2 + 1 = 4.");
-    }
-  });
-
-  // УРОВЕНЬ 9
-  var L9_ANSWER = ["2","6","7"];
-  var l9Slots;
-  function initL9(){
-    l9Slots = [null,null,null];
-    var slotsEl = document.getElementById("l9-slots"); slotsEl.innerHTML="";
-    var pool = document.getElementById("l9-pool"); pool.innerHTML="";
-    ["010","110","111"].forEach(function(bits,i){
-      var dz = document.createElement("div"); dz.className="dz hexcard"; dz.dataset.idx=i;
-      var hint = document.createElement("div"); hint.className="weight-hint"; hint.textContent = bits;
-      dz.appendChild(hint);
-      slotsEl.appendChild(dz);
-    });
-    ["2","6","7","1","5","4","3","0"].sort(function(){return Math.random()-.5;}).forEach(function(h){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=h; chip.dataset.h=h;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(dz.classList.contains("hexcard") && !dz.classList.contains("filled")){
-          dz.childNodes[0].textContent = c.dataset.h;
-          dz.classList.add("filled");
-          l9Slots[parseInt(dz.dataset.idx,10)] = c.dataset.h;
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-        }
-      });
-    });
-  }
-  initL9();
-  hintBtn("l9-hint","l9-hint-text",45);
-  document.getElementById("l9-reset").addEventListener("click", function(){
-    initL9(); clearFeedback("l9-fb"); resetHint("l9-hint","l9-hint-text");
-  });
-  document.getElementById("l9-check").addEventListener("click", function(){
-    if(l9Slots.includes(null)){ feedback("l9-fb", false, "Заполни все три ячейки."); return; }
-    if(l9Slots.join("") === L9_ANSWER.join("")){
-      sndOk();
-      feedback("l9-fb", true, "Верно! 10110111₂ = 267₈.");
-      award(9, 20);
-      setTimeout(function(){ showScreen("10"); }, 900);
-    } else {
-      sndBad();
-      feedback("l9-fb", false, "Не совпадает. Дополни слева нулём и разбей: 010 | 110 | 111.");
-    }
-  });
-
-  // УРОВЕНЬ 10
-  var L10_ANSWER = ["A"];
-  var l10Slots;
-  function initL10(){
-    l10Slots = [null];
-    var slotsEl = document.getElementById("l10-slots"); slotsEl.innerHTML="";
-    var pool = document.getElementById("l10-pool"); pool.innerHTML="";
-    var dz = document.createElement("div"); dz.className="dz hexcard"; dz.dataset.idx=0;
-    var hint = document.createElement("div"); hint.className="weight-hint"; hint.textContent = "1000001₂";
-    dz.appendChild(hint);
-    slotsEl.appendChild(dz);
-    ["A","B","C","D","Z","0"].sort(function(){return Math.random()-.5;}).forEach(function(h){
-      var chip=document.createElement("div"); chip.className="chip"; chip.textContent=h; chip.dataset.h=h;
-      pool.appendChild(chip);
-      makeDraggable(chip, function(c,dz){
-        if(dz.classList.contains("hexcard") && !dz.classList.contains("filled")){
-          dz.childNodes[0].textContent = c.dataset.h;
-          dz.classList.add("filled");
-          l10Slots[0] = c.dataset.h;
-          c.dataset.used="1"; c.style.opacity=.25; c.style.pointerEvents="none";
-        }
-      });
-    });
-  }
-  initL10();
-  hintBtn("l10-hint","l10-hint-text",50);
-  document.getElementById("l10-reset").addEventListener("click", function(){
-    initL10(); clearFeedback("l10-fb"); resetHint("l10-hint","l10-hint-text");
-  });
-  document.getElementById("l10-check").addEventListener("click", function(){
-    if(l10Slots.includes(null)){ feedback("l10-fb", false, "Перетащи букву в ячейку."); return; }
-    if(l10Slots.join("") === L10_ANSWER.join("")){
-      sndOk();
-      feedback("l10-fb", true, "Верно! Код 65 — это буква A. Станция взломана!");
-      award(10, 20);
-      finishGame();
-      setTimeout(function(){ sndFanfare(); showScreen("final"); }, 1000);
-    } else {
-      sndBad();
-      feedback("l10-fb", false, "Не та буква. Посчитай: 1000001₂ = 64 + 1 = 65. Какая буква имеет код 65?");
-    }
-  });
-
-  function getRank(score){
-    if(score >= 200) return {cls:"rank-grandmaster", label:"🏆 Грандмастер систем счисления"};
-    if(score >= 100) return {cls:"rank-specialist", label:"⭐ Специалист по системам счисления"};
-    return {cls:"rank-novice", label:"🔰 Новичок с потенциалом"};
-  }
-
-  function finishGame(){
-    document.getElementById("certName").textContent = (state.avatar||"🛰️") + " " + (state.nick||"Хакер");
-    document.getElementById("certScore").textContent = state.score;
-    var code = (state.nick||"HACK").split("").map(function(ch){return ch.charCodeAt(0).toString(16).toUpperCase();}).join(" ");
-    var codeStr = "КОД СЕРТИФИКАТА: " + code.slice(0,29);
-    document.getElementById("certCode").textContent = codeStr;
-
-    var rank = getRank(state.score);
-    var badge = document.getElementById("rankBadge");
-    badge.className = "rank-badge " + rank.cls;
-    badge.textContent = rank.label;
-
-    var certWin = document.getElementById("certWindow");
-    var borderColor = "#0831d9", shadowColor = "rgba(0,0,0,.45)";
-    if(rank.cls === "rank-grandmaster"){ borderColor = "#c25400"; shadowColor = "rgba(255,180,0,.7)"; }
-    else if(rank.cls === "rank-specialist"){ borderColor = "#1c5adb"; shadowColor = "rgba(28,90,219,.5)"; }
-    certWin.style.borderColor = borderColor;
-    certWin.style.boxShadow = "0 0 24px " + shadowColor;
-
-    drawCertificate(state.nick||"Хакер", state.avatar||"🛰️", state.score, codeStr, rank);
-  }
-
-  function drawCertificate(nick, avatar, score, codeStr, rank){
-    var canvas = document.getElementById("certCanvas");
-    var g = canvas.getContext("2d");
-    var W = canvas.width, H = canvas.height;
-
-    var sky = g.createLinearGradient(0,0,0,H);
-    sky.addColorStop(0,"#bfe0ff"); sky.addColorStop(0.55,"#5ea3ff"); sky.addColorStop(1,"#1c5adb");
-    g.fillStyle = sky; g.fillRect(0,0,W,H);
-    g.fillStyle = "rgba(63,169,63,.55)";
-    g.beginPath(); g.ellipse(W*0.3, H+40, W*0.9, 160, 0, 0, Math.PI*2); g.fill();
-
-    g.fillStyle = "#ece9d8";
-    roundRect(g, 40, 40, W-80, H-80, 10); g.fill();
-    g.lineWidth = 4; g.strokeStyle = rank && rank.cls === "rank-grandmaster" ? "#c25400" : "#0831d9";
-    roundRect(g, 40, 40, W-80, H-80, 10); g.stroke();
-
-    var tbGrad = g.createLinearGradient(0,50,0,86);
-    tbGrad.addColorStop(0,"#5ea3ff"); tbGrad.addColorStop(1,"#0c3fb5");
-    g.fillStyle = tbGrad; roundRect(g,44,44,W-88,42,[6,6,0,0]); g.fill();
-    g.fillStyle = "#fff"; g.font = "bold 18px Tahoma, sans-serif";
-    g.fillText("🏆 Доступ разрешён.exe", 62, 71);
-
-    g.textAlign = "center";
-    g.fillStyle = "#5a4400"; g.font = "bold 40px Tahoma, sans-serif";
-    g.fillText("СЕРТИФИКАТ ХАКЕРА", W/2, 170);
-    g.font = "16px Tahoma, sans-serif"; g.fillStyle = "#4a4a3f";
-    g.fillText("станция «Горизонт-9» — системы счисления", W/2, 200);
-
-    g.font = "56px Tahoma, sans-serif";
-    g.fillText(avatar, W/2, 280);
-
-    g.font = "bold 32px Tahoma, sans-serif"; g.fillStyle = "#0b3fae";
-    g.fillText(nick, W/2, 330);
-
-    g.font = "18px Tahoma, sans-serif"; g.fillStyle = "#333";
-    g.fillText("прошёл(-ла) все десять уровней защиты и взломал(а) станцию", W/2, 365);
-
-    g.font = "bold 26px Tahoma, sans-serif"; g.fillStyle = "#c25400";
-    g.fillText("Итоговый счёт: " + score, W/2, 415);
-
-    if(rank){
-      g.font = "bold 18px Tahoma, sans-serif"; g.fillStyle = "#7a3f00";
-      g.fillText(rank.label, W/2, 450);
+    function shuffle(a) { 
+      const arr = [...a];
+      for (let i = arr.length - 1; i > 0; i--) { 
+        const j = Math.floor(Math.random() * (i + 1)); 
+        [arr[i], arr[j]] = [arr[j], arr[i]]; 
+      } 
+      return arr; 
     }
 
-    g.font = "16px Consolas, monospace"; g.fillStyle = "#7a3f00";
-    g.fillText(codeStr, W/2, 490);
+    function loadTask() {
+      const task = tasks[currentTask];
+      chosen = [];
+      available = shuffle(task.parts);
+      targetEl.innerHTML = `📍 ${task.description}`;
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'path-feedback';
+      render();
+    }
 
-    var d = new Date();
-    g.font = "13px Tahoma, sans-serif"; g.fillStyle = "#4a4a3f";
-    g.fillText("Дата: " + d.toLocaleDateString("ru-RU"), W/2, H-70);
-
-    // Пасхалка 24: реальный QR на Википедию
-    var url = "https://ru.wikipedia.org/wiki/Система_счисления";
-    var qrSize = 110;
-    var qrX = W - 40 - qrSize - 15;
-    var qrY = 120;
-    var drawn = false;
-    try {
-      if(window.QRCode && typeof QRCode.toCanvas === "function"){
-        var qrCanvas = document.createElement("canvas");
-        QRCode.toCanvas(qrCanvas, url, {width: qrSize, margin: 1}, function(err){
-          if(!err){
-            g.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
-            document.getElementById("certPreview").src = canvas.toDataURL("image/png");
+    function render() {
+      const task = tasks[currentTask];
+      slotsEl.innerHTML = '';
+      if (chosen.length === 0) {
+        slotsEl.innerHTML = '<span style="color:#475569; font-size:0.9rem;">Кликай по элементам ниже, чтобы добавить их в путь...</span>';
+      } else {
+        chosen.forEach((part, i) => {
+          const chip = document.createElement('span');
+          chip.className = 'path-chip';
+          chip.textContent = part;
+          slotsEl.appendChild(chip);
+          if (i < chosen.length - 1) {
+            const sepEl = document.createElement('span');
+            sepEl.className = 'sep';
+            sepEl.textContent = task.sep;
+            slotsEl.appendChild(sepEl);
           }
         });
       }
-    } catch(e){}
+      
+      optionsEl.innerHTML = '';
+      available.forEach((part) => {
+        const btn = document.createElement('button');
+        btn.className = 'path-opt';
+        btn.textContent = part;
+        btn.addEventListener('click', () => pickOption(part));
+        optionsEl.appendChild(btn);
+      });
+    }
 
-    g.textAlign = "left";
-    document.getElementById("certPreview").src = canvas.toDataURL("image/png");
-  }
-  function roundRect(g,x,y,w,h,r){
-    if(typeof r === "number") r = [r,r,r,r];
-    g.beginPath();
-    g.moveTo(x+r[0],y);
-    g.lineTo(x+w-r[1],y); g.arcTo(x+w,y,x+w,y+r[1],r[1]);
-    g.lineTo(x+w,y+h-r[2]); g.arcTo(x+w,y+h,x+w-r[2],y+h,r[2]);
-    g.lineTo(x+r[3],y+h); g.arcTo(x,y+h,x,y+h-r[3],r[3]);
-    g.lineTo(x,y+r[0]); g.arcTo(x,y,x+r[0],y,r[0]);
-    g.closePath();
-  }
+    function pickOption(part) {
+      chosen.push(part);
+      available = available.filter(p => p !== part);
+      render();
+      checkComplete();
+    }
 
-  document.getElementById("downloadCertBtn").addEventListener("click", function(){
-    var canvas = document.getElementById("certCanvas");
-    var a = document.createElement("a");
-    a.download = "sertifikat-" + (state.nick||"hacker").replace(/[^a-zA-Zа-яА-Я0-9]/g,"_") + ".png";
-    a.href = canvas.toDataURL("image/png");
-    document.body.appendChild(a); a.click(); a.remove();
-    sndClick();
-  });
-
-  document.getElementById("restartBtn").addEventListener("click", function(){
-    localStorage.removeItem(LS_KEY);
-    location.reload();
-  });
-
-  // ─── БОНУСНЫЙ УРОВЕНЬ: усложнённый лабиринт ───
-  var maze = {
-    cols: 13, rows: 13,
-    grid: null,
-    player: {c:0, r:0},
-    goal: {c:12, r:12},
-    active: false,
-    won: false,
-    cell: 34
-  };
-
-  // Усложнённый лабиринт: путь не по периметру, а через центр с развилками
-  // S — старт (0,0), F — финиш (12,12)
-  var MAZE_LAYOUT = [
-    "S..#.....#...",
-    ".#.#.###.#.#.",
-    ".#...#.....#.",
-    ".#.#.#.#.#.#.",
-    "...#.#.#...#.",
-    ".#.#.#.#.#.#.",
-    ".#...#...#.#.",
-    ".#.#.#.#.#.#.",
-    "...#.#.#.#...",
-    ".#.#.#.#.#.#.",
-    ".#...#...#.#.",
-    ".#.#.#.#.#.#.",
-    "...#.....#..F"
-  ];
-
-  function initMaze(){
-    maze.grid = MAZE_LAYOUT.map(function(row){
-      return row.split("").map(function(ch){ return ch === "#" ? 1 : 0; });
-    });
-    maze.player = {c:0, r:0};
-    maze.goal = {c:12, r:12};
-    maze.won = false;
-    document.getElementById("mazeWin").classList.remove("show");
-    drawMaze();
-  }
-
-  function drawMaze(){
-    var cv = document.getElementById("mazeCanvas");
-    var g = cv.getContext("2d");
-    var wrap = cv.parentElement;
-    var maxW = Math.min(wrap.clientWidth - 20, 520);
-    var cell = Math.floor(maxW / maze.cols);
-    if(cell < 18) cell = 18;
-    cv.width = cell * maze.cols;
-    cv.height = cell * maze.rows;
-    maze.cell = cell;
-
-    g.fillStyle = "#111"; g.fillRect(0, 0, cv.width, cv.height);
-    for(var r=0; r<maze.rows; r++){
-      for(var c=0; c<maze.cols; c++){
-        if(maze.grid[r][c] === 1){
-          g.fillStyle = "#4a4a3a";
-          g.fillRect(c*cell, r*cell, cell, cell);
-          g.strokeStyle = "#6a6a52"; g.lineWidth = 1;
-          g.strokeRect(c*cell+0.5, r*cell+0.5, cell-1, cell-1);
+    function checkComplete() {
+      const task = tasks[currentTask];
+      if (chosen.length === task.parts.length) {
+        const isCorrect = chosen.join('|') === task.parts.join('|');
+        if (isCorrect) {
+          feedbackEl.textContent = '✅ Верно! Путь собран правильно.';
+          feedbackEl.className = 'path-feedback ok';
+          optionsEl.innerHTML = '';
+          setTimeout(() => {
+            currentTask = (currentTask + 1) % tasks.length;
+            loadTask();
+          }, 1500);
+        } else {
+          feedbackEl.textContent = '❌ Неверный порядок. Попробуй заново.';
+          feedbackEl.className = 'path-feedback err';
+          setTimeout(() => {
+            chosen = [];
+            available = shuffle(task.parts);
+            render();
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'path-feedback';
+          }, 1200);
         }
       }
     }
-    g.font = (cell*0.7) + "px serif";
-    g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText("🏁", maze.goal.c*cell + cell/2, maze.goal.r*cell + cell/2);
-    g.font = (cell*0.75) + "px serif";
-    g.fillText("🏃", maze.player.c*cell + cell/2, maze.player.r*cell + cell/2);
-    g.textAlign = "left"; g.textBaseline = "alphabetic";
-  }
 
-  function moveMaze(dc, dr){
-    if(!maze.active || maze.won) return;
-    var nc = maze.player.c + dc, nr = maze.player.r + dr;
-    if(nc < 0 || nr < 0 || nc >= maze.cols || nr >= maze.rows) return;
-    if(maze.grid[nr][nc] === 1) return;
-    maze.player.c = nc; maze.player.r = nr;
-    sndStep();
-    drawMaze();
-    if(nc === maze.goal.c && nr === maze.goal.r){
-      maze.won = true;
-      maze.active = false; // фиксируем победу — повторно пройти нельзя
-      sndWin();
-      document.getElementById("mazeWin").classList.add("show");
+    resetBtn.addEventListener('click', () => {
+      chosen = [];
+      available = shuffle(tasks[currentTask].parts);
+      render();
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'path-feedback';
+    });
+
+    loadTask();
+  })();
+
+  /* --- ПАЗЛ --- */
+  (function initMatch() {
+    const pairs = [
+      { left: 'Файл', right: 'Именованная область данных на носителе' },
+      { left: 'Каталог', right: 'Контейнер для файлов и других папок' },
+      { left: 'Путь', right: 'Адрес файла в файловой системе' },
+      { left: 'NTFS', right: 'Журналируемая ФС Windows с правами доступа' },
+      { left: 'ext4', right: 'Стандартная ФС для Linux' },
+      { left: 'APFS', right: 'Современная ФС для macOS' }
+    ];
+
+    const leftCol = document.getElementById('matchLeftL1');
+    const rightCol = document.getElementById('matchRightL1');
+    const scoreEl = document.getElementById('matchScoreL1');
+    if (!leftCol) return;
+
+    let selectedLeft = null;
+    let matched = 0;
+
+    function shuffle(a) { 
+      const arr = [...a];
+      for (let i = arr.length - 1; i > 0; i--) { 
+        const j = Math.floor(Math.random() * (i + 1)); 
+        [arr[i], arr[j]] = [arr[j], arr[i]]; 
+      } 
+      return arr; 
     }
-  }
 
-  document.addEventListener("keydown", function(e){
-    if(!maze.active) return;
-    if(e.key === "ArrowUp" || e.key === "w" || e.key === "W"){ e.preventDefault(); moveMaze(0,-1); }
-    else if(e.key === "ArrowDown" || e.key === "s" || e.key === "S"){ e.preventDefault(); moveMaze(0,1); }
-    else if(e.key === "ArrowLeft" || e.key === "a" || e.key === "A"){ e.preventDefault(); moveMaze(-1,0); }
-    else if(e.key === "ArrowRight" || e.key === "d" || e.key === "D"){ e.preventDefault(); moveMaze(1,0); }
-  });
+    const leftItems = shuffle([...pairs.map((p, i) => ({ text: p.left, idx: i }))]);
+    const rightItems = shuffle([...pairs.map((p, i) => ({ text: p.right, idx: i }))]);
 
-  document.querySelectorAll("#mazeDpad button").forEach(function(b){
-    var fire = function(e){ e.preventDefault(); var d = b.dataset.dir;
-      if(d === "up") moveMaze(0,-1);
-      else if(d === "down") moveMaze(0,1);
-      else if(d === "left") moveMaze(-1,0);
-      else if(d === "right") moveMaze(1,0);
-    };
-    b.addEventListener("pointerdown", fire);
-  });
+    leftItems.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'match-item';
+      div.textContent = item.text;
+      div.dataset.idx = item.idx;
+      div.addEventListener('click', () => {
+        if (div.classList.contains('matched')) return;
+        document.querySelectorAll('#matchLeftL1 .match-item').forEach(el => el.classList.remove('selected'));
+        div.classList.add('selected');
+        selectedLeft = div;
+      });
+      leftCol.appendChild(div);
+    });
 
-  var swX = 0, swY = 0;
-  var mazeCv = document.getElementById("mazeCanvas");
-  mazeCv.addEventListener("touchstart", function(e){
-    var t = e.touches[0]; swX = t.clientX; swY = t.clientY;
-  }, {passive:true});
-  mazeCv.addEventListener("touchend", function(e){
-    if(!maze.active) return;
-    var t = e.changedTouches[0];
-    var dx = t.clientX - swX, dy = t.clientY - swY;
-    if(Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
-    if(Math.abs(dx) > Math.abs(dy)){
-      moveMaze(dx > 0 ? 1 : -1, 0);
-    } else {
-      moveMaze(0, dy > 0 ? 1 : -1);
-    }
-  }, {passive:true});
+    rightItems.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'match-item';
+      div.textContent = item.text;
+      div.dataset.idx = item.idx;
+      div.addEventListener('click', () => {
+        if (div.classList.contains('matched') || !selectedLeft) return;
+        if (div.dataset.idx === selectedLeft.dataset.idx) {
+          div.classList.add('matched');
+          selectedLeft.classList.remove('selected');
+          selectedLeft.classList.add('matched');
+          matched++;
+          scoreEl.textContent = `Соединено пар: ${matched} из ${pairs.length}`;
+          if (matched === pairs.length) {
+            scoreEl.textContent = `🎉 Все пары соединены! Отлично!`;
+            scoreEl.style.background = '#dcfce7';
+            scoreEl.style.color = '#166534';
+          }
+          selectedLeft = null;
+        } else {
+          div.classList.add('shake');
+          setTimeout(() => div.classList.remove('shake'), 400);
+        }
+      });
+      rightCol.appendChild(div);
+    });
+  })();
 
-  document.getElementById("bonusHint").addEventListener("click", function(){
-    if(maze.won) return; // повторно нельзя
-    var w = document.getElementById("mazeWrap");
-    var opening = !w.classList.contains("show");
-    w.classList.toggle("show");
-    if(opening){
-      maze.active = true;
-      initMaze();
-      sndClick();
-      setTimeout(function(){
-        w.scrollIntoView({behavior:"smooth", block:"start"});
-      }, 100);
-    } else {
-      maze.active = false;
-    }
-  });
+  /* --- КВИЗ --- */
+  const quizQuestions = [
+    { q: 'Какая файловая система является журналируемой и поддерживает права доступа в Windows?',
+      options: ['FAT32', 'NTFS', 'exFAT', 'ext4'], correct: 1,
+      explanation: 'NTFS — журналируемая файловая система Windows, поддерживает права доступа, шифрование и сжатие.' },
+    { q: 'Какой символ используется для разделения каталогов в пути файла в Linux?',
+      options: ['\\ (обратный слэш)', '/ (прямой слэш)', ': (двоеточие)', '. (точка)'], correct: 1,
+      explanation: 'В Linux и macOS для разделения каталогов используется прямой слэш (/). В Windows — обратный (\\).' },
+    { q: 'Что такое файл?',
+      options: ['Физическое устройство для хранения данных', 'Именованная область данных на носителе', 'Программа для работы с папками', 'Специальная папка операционной системы'], correct: 1,
+      explanation: 'Файл — это именованная область данных на носителе, имеющая имя, расширение, размер и атрибуты.' },
+    { q: 'Какая файловая система имеет ограничение на размер одного файла в 4 ГБ?',
+      options: ['NTFS', 'ext4', 'FAT32', 'APFS'], correct: 2,
+      explanation: 'FAT32 имеет ограничение на размер одного файла в 4 ГБ — это её главный недостаток.' },
+    { q: 'Чем отличается абсолютный путь от относительного?',
+      options: [
+        'Ничем, это синонимы',
+        'Абсолютный начинается от корня, относительный — от текущей папки',
+        'Абсолютный короче относительного',
+        'Относительный работает только в Linux'
+      ], correct: 1,
+      explanation: 'Абсолютный путь всегда начинается от корня системы (C:\\ или /). Относительный — от текущей папки, используя . и ..' }
+  ];
 
-  // Запуск
-  if(state.level && state.level !== "onboard"){
-    if(state.level === "final") finishGame();
-    showScreen(state.level);
-  } else {
-    updateTopbar();
+  const quizContainer = document.getElementById('quizContainerL1');
+  const progressFill = document.getElementById('quizProgressL1');
+  const progressText = document.getElementById('quizProgressTextL1');
+  if (quizContainer) {
+    let correctCount = 0;
+
+    quizQuestions.forEach((question, qIndex) => {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'quiz-question';
+      const qText = document.createElement('p');
+      qText.className = 'q-text';
+      qText.textContent = `${qIndex + 1}. ${question.q}`;
+      qDiv.appendChild(qText);
+
+      const feedbackDiv = document.createElement('div');
+      feedbackDiv.className = 'quiz-feedback';
+
+      question.options.forEach((opt, optIndex) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const allBtns = qDiv.querySelectorAll('.quiz-option');
+          allBtns.forEach(b => {
+            b.disabled = true;
+            if (b.textContent === question.options[question.correct]) b.classList.add('correct');
+          });
+          if (optIndex === question.correct) {
+            btn.classList.add('correct');
+            correctCount++;
+            feedbackDiv.className = 'quiz-feedback show ok';
+            feedbackDiv.textContent = `✅ Верно! ${question.explanation}`;
+          } else {
+            btn.classList.add('wrong');
+            feedbackDiv.className = 'quiz-feedback show err';
+            feedbackDiv.textContent = `❌ Неверно. Правильный ответ: ${question.options[question.correct]}. ${question.explanation}`;
+          }
+          progressFill.style.width = ((correctCount / quizQuestions.length) * 100) + '%';
+          progressText.textContent = `Правильных ответов: ${correctCount} из ${quizQuestions.length}`;
+        });
+        qDiv.appendChild(btn);
+      });
+      qDiv.appendChild(feedbackDiv);
+      quizContainer.appendChild(qDiv);
+    });
   }
 })();
+
+/* ============================================================
+   ЛЕКЦИЯ 2
+============================================================ */
+(function initLecture2() {
+  (function initDnD() {
+    const files = [
+      { name: 'document.docx', type: 'safe' },
+      { name: 'photo.jpg', type: 'safe' },
+      { name: 'installer.exe', type: 'danger' },
+      { name: 'music.mp3', type: 'safe' },
+      { name: 'script.js', type: 'safe' },
+      { name: 'crack.exe', type: 'danger' },
+      { name: 'video.mp4', type: 'safe' },
+      { name: 'keygen.exe', type: 'danger' },
+      { name: 'readme.txt', type: 'safe' },
+      { name: 'update.bat', type: 'danger' }
+    ];
+
+    const pool = document.getElementById('dndPoolL2');
+    const zoneSafe = document.getElementById('zoneSafeL2');
+    const zoneDanger = document.getElementById('zoneDangerL2');
+    const countSafe = document.getElementById('countSafeL2');
+    const countDanger = document.getElementById('countDangerL2');
+    const feedback = document.getElementById('dndFeedbackL2');
+    const resetBtn = document.getElementById('dndResetL2');
+    if (!pool) return;
+
+    let draggedEl = null;
+
+    function updateCounts() {
+      countSafe.textContent = zoneSafe.querySelectorAll('.dnd-item').length;
+      countDanger.textContent = zoneDanger.querySelectorAll('.dnd-item').length;
+    }
+
+    function createItem(file) {
+      const el = document.createElement('div');
+      el.className = 'dnd-item';
+      el.draggable = true;
+      el.dataset.type = file.type;
+      el.innerHTML = `📄 ${file.name}`;
+      
+      el.addEventListener('dragstart', () => {
+        draggedEl = el;
+        el.classList.add('dragging');
+      });
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        draggedEl = null;
+      });
+      el.addEventListener('touchstart', () => {
+        draggedEl = el;
+      }, { passive: true });
+      
+      return el;
+    }
+
+    function checkDrop(el, zone) {
+      if (!el || el.classList.contains('checked')) return;
+      const correct = el.dataset.type === zone.dataset.zone;
+      if (correct) el.classList.add('correct');
+      else el.classList.add('wrong');
+      el.classList.add('checked');
+      updateCounts();
+      checkAllDone();
+    }
+
+    function checkAllDone() {
+      const total = files.length;
+      const placed = zoneSafe.querySelectorAll('.dnd-item').length + zoneDanger.querySelectorAll('.dnd-item').length;
+      if (placed === total) {
+        const correctTotal = document.querySelectorAll('.dnd-item.correct').length;
+        if (correctTotal === total) {
+          feedback.textContent = `🎉 Отлично! Все ${total} файлов распределены верно!`;
+          feedback.className = 'dnd-feedback ok';
+        } else {
+          feedback.textContent = `Правильно распределено: ${correctTotal} из ${total}. Красные — в неправильной зоне.`;
+          feedback.className = 'dnd-feedback partial';
+        }
+      } else {
+        feedback.textContent = `Осталось распределить: ${total - placed} файлов.`;
+        feedback.className = 'dnd-feedback';
+      }
+    }
+
+    [zoneSafe, zoneDanger].forEach(zone => {
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('over');
+      });
+      zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('over');
+        if (draggedEl) {
+          if (zone !== draggedEl.parentElement) zone.appendChild(draggedEl);
+          checkDrop(draggedEl, zone);
+        }
+      });
+      zone.addEventListener('click', () => {
+        if (draggedEl && !draggedEl.classList.contains('checked')) {
+          if (zone !== draggedEl.parentElement) zone.appendChild(draggedEl);
+          checkDrop(draggedEl, zone);
+          draggedEl = null;
+        }
+      });
+    });
+
+    function build() {
+      pool.innerHTML = '';
+      zoneSafe.querySelectorAll('.dnd-item').forEach(el => el.remove());
+      zoneDanger.querySelectorAll('.dnd-item').forEach(el => el.remove());
+      draggedEl = null;
+      
+      const shuffled = [...files].sort(() => Math.random() - 0.5);
+      shuffled.forEach(file => pool.appendChild(createItem(file)));
+      
+      updateCounts();
+      feedback.textContent = 'Перетащи первый файл в нужную зону. На телефоне — тапни файл, потом зону.';
+      feedback.className = 'dnd-feedback';
+    }
+
+    resetBtn.addEventListener('click', build);
+    build();
+  })();
+
+  (function initAV() {
+    const situations = [
+      { label: 'Ситуация 1',
+        text: 'Вы получили письмо от неизвестного адресата с вложением «Счёт_2026.pdf.exe». Что делать?',
+        actions: [
+          { text: 'Открыть вложение, чтобы проверить', correct: false },
+          { text: 'Удалить письмо, не открывая вложение', correct: true },
+          { text: 'Переслать другу, чтобы он проверил', correct: false }
+        ],
+        feedback: 'Двойное расширение .pdf.exe — типичная маскировка вируса. Правильно: удалить письмо.' },
+      { label: 'Ситуация 2',
+        text: 'Компьютер стал очень медленным, появилась неизвестная реклама в браузере. Что делать в первую очередь?',
+        actions: [
+          { text: 'Переустановить Windows', correct: false },
+          { text: 'Запустить полное сканирование антивирусом', correct: true },
+          { text: 'Просто перезагрузить компьютер', correct: false }
+        ],
+        feedback: 'Сначала нужно провести полное сканирование антивирусом — это стандартный первый шаг.' },
+      { label: 'Ситуация 3',
+        text: 'Вы нашли на флешке файл autorun.inf. Что это может быть?',
+        actions: [
+          { text: 'Безобидный системный файл', correct: false },
+          { text: 'Потенциальный вирус, нужно проверить антивирусом', correct: true },
+          { text: 'Файл для запуска игр', correct: false }
+        ],
+        feedback: 'Файл autorun.inf часто используется вирусами для автозапуска. Проверьте флешку антивирусом.' },
+      { label: 'Ситуация 4',
+        text: 'Вам пришло сообщение: «Ваш аккаунт заблокирован, перейдите по ссылке». Что делать?',
+        actions: [
+          { text: 'Перейти по ссылке и ввести пароль', correct: false },
+          { text: 'Игнорировать и проверить безопасность аккаунта через официальный сайт', correct: true },
+          { text: 'Ответить на сообщение с просьбой объяснить', correct: false }
+        ],
+        feedback: 'Это фишинг. Никогда не переходите по ссылкам из подозрительных сообщений.' },
+      { label: 'Ситуация 5',
+        text: 'Вы хотите скачать взломанную программу. Как безопаснее поступить?',
+        actions: [
+          { text: 'Скачать с первого попавшегося сайта', correct: false },
+          { text: 'Использовать бесплатную легальную альтернативу', correct: true },
+          { text: 'Отключить антивирус и скачать', correct: false }
+        ],
+        feedback: 'Взломанное ПО — частая причина заражения. Лучше найти бесплатный легальный аналог.' }
+    ];
+
+    const progressEl = document.getElementById('avProgressL2');
+    const scoreEl = document.getElementById('avScoreL2');
+    const labelEl = document.getElementById('avLabelL2');
+    const textEl = document.getElementById('avTextL2');
+    const actionsEl = document.getElementById('avActionsL2');
+    const feedbackEl = document.getElementById('avFeedbackL2');
+    const nextBtn = document.getElementById('avNextL2');
+    if (!progressEl) return;
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    function loadSituation() {
+      const s = situations[current];
+      labelEl.textContent = s.label;
+      textEl.textContent = s.text;
+      progressEl.textContent = `Ситуация ${current + 1} из ${situations.length}`;
+      scoreEl.textContent = `Правильно: ${score}`;
+      actionsEl.innerHTML = '';
+      feedbackEl.style.display = 'none';
+      nextBtn.style.display = 'none';
+      answered = false;
+
+      s.actions.forEach(action => {
+        const btn = document.createElement('button');
+        btn.className = 'av-action';
+        btn.textContent = action.text;
+        btn.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          const allBtns = actionsEl.querySelectorAll('.av-action');
+          allBtns.forEach((b, i) => {
+            b.disabled = true;
+            if (s.actions[i].correct) b.classList.add('correct');
+          });
+          if (!action.correct) btn.classList.add('wrong');
+          
+          if (action.correct) {
+            score++;
+            scoreEl.textContent = `Правильно: ${score}`;
+            feedbackEl.className = 'av-feedback ok';
+          } else {
+            feedbackEl.className = 'av-feedback err';
+          }
+          feedbackEl.textContent = s.feedback;
+          feedbackEl.style.display = 'block';
+          
+          nextBtn.style.display = 'inline-block';
+          nextBtn.textContent = current < situations.length - 1 ? 'Дальше →' : '🏁 Показать результат';
+        });
+        actionsEl.appendChild(btn);
+      });
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (current < situations.length - 1) {
+        current++;
+        loadSituation();
+      } else {
+        textEl.textContent = `Тренажёр завершён! Правильных решений: ${score} из ${situations.length}.`;
+        labelEl.textContent = 'Результат';
+        actionsEl.innerHTML = '';
+        feedbackEl.className = score === situations.length ? 'av-feedback ok' : 'av-feedback err';
+        feedbackEl.textContent = score === situations.length 
+          ? '🎉 Отлично! Ты хорошо разбираешься в безопасности.' 
+          : 'Стоит перечитать материал и попробовать снова.';
+        feedbackEl.style.display = 'block';
+        nextBtn.textContent = '🔄 Заново';
+        nextBtn.onclick = () => {
+          current = 0;
+          score = 0;
+          nextBtn.onclick = null;
+          loadSituation();
+          // Восстанавливаем обычный обработчик через клон
+          const newBtn = nextBtn.cloneNode(true);
+          nextBtn.parentNode.replaceChild(newBtn, nextBtn);
+          newBtn.addEventListener('click', function handler() {
+            if (current < situations.length - 1) {
+              current++;
+              loadSituation();
+            } else {
+              textEl.textContent = `Тренажёр завершён! Правильных решений: ${score} из ${situations.length}.`;
+              labelEl.textContent = 'Результат';
+              actionsEl.innerHTML = '';
+              feedbackEl.className = score === situations.length ? 'av-feedback ok' : 'av-feedback err';
+              feedbackEl.textContent = score === situations.length 
+                ? '🎉 Отлично!' 
+                : 'Попробуй снова.';
+              feedbackEl.style.display = 'block';
+              newBtn.textContent = '🔄 Заново';
+            }
+          });
+        };
+      }
+    });
+
+    loadSituation();
+  })();
+
+  (function initTF() {
+    const tfQuestions = [
+      { statement: 'Компьютерный вирус — это программа, которая может размножаться и внедряться в другие программы.', answer: true,
+        explanation: 'Да, это классическое определение компьютерного вируса.' },
+      { statement: 'Черви (worms) распространяются только через съёмные носители.', answer: false,
+        explanation: 'Черви распространяются по сети самостоятельно. Съёмные носители — лишь один из путей.' },
+      { statement: 'Сигнатурный анализ антивируса эффективен против новых, неизвестных вирусов.', answer: false,
+        explanation: 'Сигнатурный анализ сравнивает с базой известных вирусов. Против новых угроз он бессилен.' },
+      { statement: 'Троян маскируется под полезную программу, но выполняет вредоносные действия.', answer: true,
+        explanation: 'Именно так — трояны выглядят как полезное ПО, но крадут данные.' },
+      { statement: 'Ransomware шифрует файлы и требует выкуп за их расшифровку.', answer: true,
+        explanation: 'Ransomware (программы-вымогатели) — одна из самых опасных угроз.' },
+      { statement: 'Эвристический анализ может обнаружить новый вирус по его поведению.', answer: true,
+        explanation: 'Эвристика оценивает поведение программы, что позволяет выявлять новые угрозы.' }
+    ];
+
+    const tfContainer = document.getElementById('tfContainerL2');
+    const tfScore = document.getElementById('tfScoreL2');
+    if (!tfContainer) return;
+
+    let tfCorrect = 0;
+    let tfAnswered = 0;
+
+    tfQuestions.forEach((q, index) => {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'truefalse-question';
+      
+      const text = document.createElement('div');
+      text.className = 'tf-text';
+      text.innerHTML = `<strong style="color:#4ade80;">${index + 1}.</strong> ${q.statement}`;
+      qDiv.appendChild(text);
+
+      const btnWrap = document.createElement('div');
+      btnWrap.className = 'tf-buttons';
+      const feedback = document.createElement('div');
+      feedback.className = 'tf-feedback';
+
+      ['Верно', 'Неверно'].forEach((label, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'tf-btn';
+        btn.textContent = label;
+        const chosen = (i === 0);
+        
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const allBtns = btnWrap.querySelectorAll('.tf-btn');
+          allBtns.forEach(b => b.disabled = true);
+          
+          const isCorrect = (chosen === q.answer);
+          
+          if (isCorrect) {
+            btn.classList.add('correct');
+            tfCorrect++;
+            feedback.className = 'tf-feedback show ok';
+            feedback.textContent = `✅ Верно! ${q.explanation}`;
+          } else {
+            btn.classList.add('wrong');
+            allBtns.forEach(b => {
+              if ((b.textContent === 'Верно') === q.answer) b.classList.add('correct');
+            });
+            feedback.className = 'tf-feedback show err';
+            feedback.textContent = `❌ Неверно. ${q.explanation}`;
+          }
+          
+          tfAnswered++;
+          tfScore.textContent = `Правильных ответов: ${tfCorrect} из ${tfAnswered}`;
+        });
+        
+        btnWrap.appendChild(btn);
+      });
+
+      qDiv.appendChild(btnWrap);
+      qDiv.appendChild(feedback);
+      tfContainer.appendChild(qDiv);
+    });
+
+    tfScore.textContent = `Правильных ответов: 0 из 0`;
+  })();
+})();
+
+/* ============================================================
+   АНИМАЦИИ
+============================================================ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+setTimeout(() => {
+  document.querySelectorAll('#lecture1 .fade-in').forEach(el => el.classList.add('visible'));
+}, 100);
 </script>
 </body>
 </html>
